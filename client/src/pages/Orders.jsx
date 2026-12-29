@@ -9,6 +9,10 @@ function Orders() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
 
+  const [provider, setProvider] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [notice, setNotice] = useState("");
+
   useEffect(() => {
     const fetchOrders = async () => {
       try {
@@ -21,6 +25,18 @@ function Orders() {
         });
 
         setOrders(res.data);
+        setLoading(false);
+
+        const headers = { Authorization: `Bearer ${token}` };
+        const config = await API.get("/orders/payment-config", { headers });
+        setProvider(config.data.provider);
+
+        // Coming back from Chapa: ask whether any open checkout has been paid.
+        const open = res.data.filter((o) => o.status === "pending" && o.paymentAttempts?.length);
+        for (const order of open) {
+          const { data } = await API.post(`/orders/${order._id}/check-payment`, null, { headers });
+          setOrders((prev) => prev.map((o) => (o._id === order._id ? data.order : o)));
+        }
       } catch (error) {
         console.log(error.response?.data);
       } finally {
@@ -32,14 +48,26 @@ function Orders() {
   }, []);
 
   const orderAction = async (orderId, action) => {
+    setBusy(orderId);
+    setNotice("");
     try {
-      const res = await API.post(`/orders/${orderId}/${action}`, null, {
+      const { data } = await API.post(`/orders/${orderId}/${action}`, null, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
-      setOrders((prev) => prev.map((o) => (o._id === orderId ? res.data : o)));
+      if (data.checkoutUrl) {
+        setBusy(null);
+        window.location.assign(data.checkoutUrl);
+        return;
+      }
+      const updated = data.order || data;
+      setOrders((prev) => prev.map((o) => (o._id === orderId ? updated : o)));
+      if (action === "check-payment" && updated.status === "pending") {
+        setNotice("No completed payment was found for this order yet.");
+      }
     } catch (error) {
       alert(error.response?.data?.message || "Something went wrong");
     }
+    setBusy(null);
   };
 
   if (loading) return <p className="p-10 text-center text-gray-500">Loading your orders…</p>;
@@ -50,6 +78,7 @@ function Orders() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="mb-4 text-2xl font-bold text-gray-900">Orders</h1>
+      {notice && <p role="status" className="mb-4 rounded-lg bg-gray-100 px-4 py-2 text-sm">{notice}</p>}
       {orders.length === 0 && <p className="text-gray-500">No orders yet. Your orders will appear here.</p>}
       {orders.map((order) => (
         <article key={order._id} className="mb-4 rounded-2xl border border-gray-200 p-4">
@@ -63,7 +92,7 @@ function Orders() {
                 <img src={item.image || "/images.jfif"} alt="" className="h-14 w-14 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-gray-900">{item.name}</p>
-                  <p className="text-sm text-gray-500">{item.quantity} × ${item.price}</p>
+                  <p className="text-sm text-gray-500">{item.quantity} × ETB {item.price}</p>
                   {item.fulfillment && <p className="text-xs capitalize text-gray-500">{item.fulfillment}</p>}
                 </div>
                 {(item.fulfillment || order.status) === "delivered" && (
@@ -78,11 +107,16 @@ function Orders() {
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
-            <span className="mr-auto font-bold">Total ${order.totalPrice}</span>
+            <span className="mr-auto font-bold">Total ETB {order.totalPrice}</span>
             {order.status === "pending" && (
               <>
                 <button className={light} onClick={() => orderAction(order._id, "cancel")}>Cancel order</button>
-                <button className={dark} onClick={() => orderAction(order._id, "pay")}>Pay now (demo)</button>
+                {provider === "chapa" && order.paymentAttempts?.length > 0 && (
+                  <button className={light} disabled={busy === order._id} onClick={() => orderAction(order._id, "check-payment")}>Check payment</button>
+                )}
+                <button className={dark} disabled={!provider || busy === order._id} onClick={() => orderAction(order._id, "pay")}>
+                  {provider === "chapa" ? "Pay with Chapa (test)" : "Pay now (demo)"}
+                </button>
               </>
             )}
             {(order.status === "shipped" || order.orderItems.some((i) => i.fulfillment === "shipped")) && <button className={dark} onClick={() => orderAction(order._id, "confirm")}>Confirm delivery</button>}

@@ -137,7 +137,7 @@ function ProductCard({ product }) {
           </h2>
         </Link>
 
-        <p className="mt-2 text-xl font-bold text-gray-900">${product.price}</p>
+        <p className="mt-2 text-xl font-bold text-gray-900">ETB {product.price}</p>
 
         <button
           onClick={() => handleAddToCart(product._id)}

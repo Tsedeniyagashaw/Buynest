@@ -99,7 +99,7 @@ const [reviewLoading, setReviewLoading] = useState(true);
 
         <div className="">
           <div className="text-2xl font-bold text-purple-600">
-            ${product.price}
+            ETB {product.price}
           </div>
 
             <div className="flex items-center gap-3 pt-2">

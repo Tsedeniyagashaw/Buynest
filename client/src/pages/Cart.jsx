@@ -131,7 +131,7 @@ function Cart() {
             <img src={product.image || prod} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }} className="h-20 w-20 rounded-lg bg-gray-100 object-contain" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium text-gray-900">{product.name}</p>
-              <p className="text-sm text-gray-500">${product.price} each</p>
+              <p className="text-sm text-gray-500">ETB {product.price} each</p>
               <div className="mt-2 flex items-center gap-3">
                 <button aria-label="Decrease quantity" className={step} onClick={() => updateQty(product._id, quantity - 1)}>−</button>
                 <span>{quantity}</span>
@@ -139,12 +139,12 @@ function Cart() {
                 <button className="text-sm text-red-600" onClick={() => removeItem(product._id)}>Remove</button>
               </div>
             </div>
-            <p className="font-semibold">${(product.price * quantity).toFixed(2)}</p>
+            <p className="font-semibold">ETB {(product.price * quantity).toFixed(2)}</p>
           </li>
         ))}
       </ul>
       <p className="mt-4 flex justify-between text-lg font-bold">
-        <span>Total</span><span>${total.toFixed(2)}</span>
+        <span>Total</span><span>ETB {total.toFixed(2)}</span>
       </p>
       <form onSubmit={handleCheckout} className="mt-6 space-y-3">
         <h2 className="text-lg font-bold text-gray-900">Delivery address</h2>
@@ -157,7 +157,7 @@ function Cart() {
           </label>
         ))}
         <button disabled={placing} className="w-full rounded-xl bg-gray-900 py-3 font-medium text-white disabled:opacity-50">{placing ? "Placing order…" : "Place order"}</button>
-        <p className="text-center text-xs text-gray-500">You pay on the Orders page. This is a demo payment.</p>
+        <p className="text-center text-xs text-gray-500">You pay on the Orders page. This is a test shop, so no real money is charged.</p>
       </form>
     </div>
   );

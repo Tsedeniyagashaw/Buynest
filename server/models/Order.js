@@ -68,6 +68,8 @@ const orderSchema = new mongoose.Schema(
       address: String,
     },
 
+    // Every Chapa checkout started for this order.
+    paymentAttempts: [{ _id: false, reference: String, checkoutUrl: String, expiresAt: Date }],
     paymentReference: String,
     paidAt: Date,
 

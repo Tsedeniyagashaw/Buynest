@@ -197,7 +197,7 @@ function AdminOrders() {
 
                     <td className="px-6 py-5">
                       <span className="font-semibold text-gray-900">
-                        ${Number(order.totalPrice || 0).toFixed(2)}
+                        ETB {Number(order.totalPrice || 0).toFixed(2)}
                       </span>
                     </td>
 

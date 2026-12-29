@@ -211,7 +211,7 @@ function AdminProducts() {
 
                     <td className="px-6 py-5">
                       <span className="font-semibold text-gray-900">
-                        ${Number(product.price || 0).toFixed(2)}
+                        ETB {Number(product.price || 0).toFixed(2)}
                       </span>
                     </td>
 

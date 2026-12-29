@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, } from "recharts";
-import { Package, ShoppingBag, DollarSign, Clock, TrendingUp, Users, Eye, } from "lucide-react";
+import { Package, ShoppingBag, Banknote, Clock, TrendingUp, Users, Eye, } from "lucide-react";
 
 function SellerDashboard() {
     const [stats, setStats] = useState(null);
@@ -95,8 +95,8 @@ function SellerDashboard() {
 
                     <StatCard
                         title="Revenue"
-                        value={`$${stats.revenue.toLocaleString()}`}
-                        icon={DollarSign}
+                        value={`ETB ${stats.revenue.toLocaleString()}`}
+                        icon={Banknote}
                     />
 
                     <StatCard
@@ -159,13 +159,13 @@ function SellerDashboard() {
                                             axisLine={false}
                                             tickLine={false}
                                             tickFormatter={(value) =>
-                                                `$${value}`
+                                                `ETB ${value}`
                                             }
                                         />
 
                                         <Tooltip
                                             formatter={(value) => [
-                                                `$${value}`,
+                                                `ETB ${value}`,
                                                 "Revenue",
                                             ]}
                                             contentStyle={{
@@ -348,7 +348,7 @@ function SellerDashboard() {
 
                                                 <td className="px-6 py-4">
                                                     <span className="text-sm font-semibold text-gray-900">
-                                                        $
+                                                        ETB{" "}
                                                         {order.totalPrice.toLocaleString()}
                                                     </span>
                                                 </td>
@@ -410,7 +410,7 @@ function SellerDashboard() {
                                             </p>
 
                                             <p className="text-sm text-gray-500 mt-0.5">
-                                                $
+                                                ETB{" "}
                                                 {product.price.toLocaleString()}
                                             </p>
                                         </div>

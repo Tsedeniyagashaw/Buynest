@@ -321,13 +321,13 @@ function SellerOrders() {
                               </span>
 
                               <span className="text-xs text-gray-500">
-                                ${Number(item.price).toFixed(2)} each
+                                ETB {Number(item.price).toFixed(2)} each
                               </span>
                             </div>
                           </div>
 
                           <p className="text-sm font-semibold text-gray-900 shrink-0">
-                            $
+                            ETB{" "}
                             {(
                               item.price * item.quantity
                             ).toFixed(2)}
@@ -367,7 +367,7 @@ function SellerOrders() {
                         </span>
 
                         <span className="text-base font-semibold text-gray-900">
-                          ${totalAmount}
+                          ETB {totalAmount}
                         </span>
                       </div>
                     </div>

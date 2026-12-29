@@ -9,6 +9,7 @@ const itemStatus = (order, item) =>
 // The delivery address is included only once the order is paid.
 const sellerView = (order, sellerId) => {
   const o = order.toObject();
+  delete o.paymentAttempts; // the buyer's checkout links are private
   o.orderItems = o.orderItems.filter((i) => String(i.seller) === sellerId);
   const statuses = o.orderItems.map((i) => itemStatus(order, i));
   o.status = statuses.every((s) => s === "delivered") ? "delivered"

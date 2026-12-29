@@ -53,7 +53,7 @@ function SellerOrders() {
             <div key={order._id}>
                 <h3>Order ID: {order._id}</h3>
                 <p>Customer: {order.user.email}</p>
-                <p>Total: ${order.totalPrice}</p>
+                <p>Total: ETB {order.totalPrice}</p>
                 <select 
                 value={order.status}
                 onChange={(e) => handleStatusChange(order._id, e.target.value)}

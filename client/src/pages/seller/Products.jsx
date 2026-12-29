@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
-import { Plus, Pencil, Trash2, Package, Search, X, AlertTriangle, Tag, DollarSign, FileText, } from "lucide-react";
+import { Plus, Pencil, Trash2, Package, Search, X, AlertTriangle, Tag, Banknote, FileText, } from "lucide-react";
 
 function SellerProducts() {
   const [products, setProducts] = useState([]);
@@ -284,7 +284,7 @@ function SellerProducts() {
                       {/* Price */}
                       <td className="px-6 py-4">
                         <span className="text-sm font-semibold text-gray-900">
-                          ${parseFloat(product.price).toFixed(2)}
+                          ETB {parseFloat(product.price).toFixed(2)}
                         </span>
                       </td>
 
@@ -361,7 +361,7 @@ function SellerProducts() {
             <div className="flex items-center gap-4">
 
               <span>
-                Under $50:{" "}
+                Under ETB 50:{" "}
                 <strong className="font-medium text-gray-900">
                   {
                     products.filter(
@@ -372,7 +372,7 @@ function SellerProducts() {
               </span>
 
               <span>
-                $50+:{" "}
+                ETB 50+:{" "}
                 <strong className="font-medium text-gray-900">
                   {
                     products.filter(
@@ -548,7 +548,7 @@ function ProductModal({
 
             <FormField
               label="Price"
-              icon={DollarSign}
+              icon={Banknote}
             >
               <input
                 type="number"

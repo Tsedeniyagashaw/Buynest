@@ -44,7 +44,7 @@ function AIChat() {
                   <Link key={p._id} to={`/products/${p._id}`} onClick={() => setOpen(false)} className="mt-2 flex items-center gap-3 rounded-xl border border-gray-200 p-2 hover:bg-gray-50">
                     <img src={p.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
                     <span className="flex-1 text-gray-900">{p.name}</span>
-                    <span className="font-semibold">${p.price}</span>
+                    <span className="font-semibold">ETB {p.price}</span>
                   </Link>
                 ))}
               </div>

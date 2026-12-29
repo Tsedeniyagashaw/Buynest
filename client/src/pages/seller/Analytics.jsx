@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, } from "recharts";
-import { TrendingUp, ShoppingBag, Package, DollarSign, Clock, CheckCircle, Truck, AlertCircle, } from "lucide-react";
+import { TrendingUp, ShoppingBag, Package, Banknote, Clock, CheckCircle, Truck, AlertCircle, } from "lucide-react";
 
 function SellerAnalytics() {
   const [data, setData] = useState(null);
@@ -140,7 +140,7 @@ function SellerAnalytics() {
                 </p>
 
                 <p className="mt-2 text-2xl font-semibold text-gray-900">
-                  ${Number(data.totalRevenue).toFixed(2)}
+                  ETB {Number(data.totalRevenue).toFixed(2)}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
@@ -149,7 +149,7 @@ function SellerAnalytics() {
               </div>
 
               <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                <DollarSign className="w-5 h-5 text-gray-600" />
+                <Banknote className="w-5 h-5 text-gray-600" />
               </div>
             </div>
           </div>
@@ -184,7 +184,7 @@ function SellerAnalytics() {
                 </p>
 
                 <p className="mt-2 text-2xl font-semibold text-gray-900">
-                  ${averageOrderValue.toFixed(2)}
+                  ETB {averageOrderValue.toFixed(2)}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">

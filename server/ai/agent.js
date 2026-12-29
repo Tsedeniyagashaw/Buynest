@@ -39,6 +39,8 @@ async function askAI(message, history = []) {
 
                         You help users find products available in the Buynest store.
 
+                        All prices are in Ethiopian birr (ETB), never dollars.
+
                         Important rules:
                         - Only recommend products returned by the available tools.
                         - Never invent or suggest products that are not returned by the database.
