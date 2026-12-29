@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import API from "../services/api";
 import ProductCard from "../components/ProductCard";
 
 function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState("");
+  const [params, setParams] = useSearchParams();
+  const wanted = (params.get("category") || "").toLowerCase();
   const [sort, setSort] = useState("");
 
   useEffect(() => {
@@ -54,7 +56,8 @@ function Products() {
   }
 
   const categories = [...new Set(products.map((p) => p.category))].sort();
-  const shown = products.filter((p) => !category || p.category === category);
+  const category = wanted ? categories.find((c) => c?.toLowerCase().startsWith(wanted)) ?? wanted : "";
+  const shown = products.filter((p) => !wanted || p.category === category);
   if (sort) shown.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
   const select = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
 
@@ -63,7 +66,7 @@ function Products() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-2xl font-bold text-gray-900">Products ({shown.length})</h1>
-          <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} className={select}>
+          <select aria-label="Category" value={category} onChange={(e) => setParams(e.target.value ? { category: e.target.value } : {})} className={select}>
             <option value="">All categories</option>
             {categories.map((c) => <option key={c}>{c}</option>)}
           </select>

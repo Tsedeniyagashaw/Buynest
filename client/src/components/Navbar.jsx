@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import profile from '../assets/profile.png';
-import {  FiShoppingCart,  FiHome, FiPackage, FiLogIn, FiUserPlus,FiClipboard,FiInfo,FiPhone,FiUser,FiSettings,
+import {  FiShoppingCart,  FiHome, FiPackage, FiLogIn, FiUserPlus,FiClipboard,FiInfo,FiPhone,FiUser,
   FiLogOut, FiGrid, FiHeart, FiChevronRight} from "react-icons/fi";
 
 function Navbar({ menuOpen, setMenuOpen }) {
@@ -145,22 +145,17 @@ const navItems = [
                 <FiUser className="w-5 h-5" />
                 <span>My Profile</span>
               </Link>
+
+              {["admin", "seller"].includes(user?.role) && (
               <Link
-                to="/settings"
+                to={`/${user.role}`}
                 onClick={() => setMenuOpen(false)}
-                className={mobileLinkClass('/settings')}
-              >
-                <FiSettings className="w-5 h-5" />
-                <span>Settings</span>
-              </Link>
-              <Link
-                to="/dashboard"
-                onClick={() => setMenuOpen(false)}
-                className={mobileLinkClass('/dashboard')}
+                className={mobileLinkClass(`/${user.role}`)}
               >
                 <FiGrid className="w-5 h-5" />
                 <span>Dashboard</span>
               </Link>
+              )}
 
               <div className="mt-6 p-4">
                 <button
@@ -179,7 +174,7 @@ const navItems = [
         </div>
 
         <div className="p-4 text-center text-xs text-white/30 border-t border-white/10 mt-auto">
-          <p>© 2024 BuyNest. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} BuyNest. All rights reserved.</p>
         </div>
       </div>
 

@@ -8,9 +8,6 @@ function Footer() {
     { name: "About Us", path: "/about" },
     { name: "Contact Us", path: "/contact" },
     { name: "Products", path: "/product" },
-    { name: "Privacy Policy", path: "/privacy" },
-    { name: "Terms & Conditions", path: "/terms" },
-    { name: "Returns Policy", path: "/returns" },
   ];
 
   const categories = [

@@ -42,7 +42,7 @@ function FeedbackModal({ onClose }) {
   };
 
   return (
-    <div className="fixed top-100 inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
         <h2 className="text-2xl font-semibold mb-6">Contact Support</h2>
 
