@@ -13,8 +13,8 @@ function Navbar({ menuOpen, setMenuOpen }) {
     return `
       flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
       ${isActive 
-        ? 'bg-white/20 text-white' 
-        : 'text-white/70 hover:text-white hover:bg-white/10'
+        ? 'bg-gray-900 text-white' 
+        : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
       }
     `;
   };
@@ -31,14 +31,14 @@ const navItems = [
     <>
       <div className={`
         md:hidden fixed inset-y-0 left-0 z-50 w-80 
-        bg-gradient-to-b from-violet-900 to-indigo-900 text-white
+        bg-white text-gray-900
         transform transition-transform duration-300 ease-in-out
         ${menuOpen ? 'translate-x-0' : '-translate-x-full'}
         shadow-2xl overflow-y-auto
       `}>
-        <div className="flex items-center justify-between p-4 border-b border-white/10 sticky top-0 bg-gradient-to-b from-violet-900 to-indigo-900 z-10">
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center">
               {token ? (
                 <img 
                   src={user?.profileImage || profile} 
@@ -53,14 +53,14 @@ const navItems = [
               <p className="font-semibold">
                 {token ? user?.firstName || 'User' : 'Guest'}
               </p>
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-gray-500">
                 {token ? 'Online' : 'Please login'}
               </p>
             </div>
           </div>
           <button
             onClick={() => setMenuOpen(false)}
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -69,7 +69,7 @@ const navItems = [
         </div>
 
         <div className="p-4 space-y-1">
-          <p className="text-xs font-semibold text-white/40 uppercase tracking-wider px-4 py-2">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
             Main Menu
           </p>
           {navItems.map((item) => (
@@ -82,15 +82,15 @@ const navItems = [
               <item.icon className="w-5 h-5" />
               <span>{item.label}</span>
               {location.pathname === item.path && (
-                <FiChevronRight className="w-4 h-4 ml-auto text-white/40" />
+                <FiChevronRight className="w-4 h-4 ml-auto text-gray-400" />
               )}
             </Link>
           ))}
 
           {!token ? (
             <>
-              <div className="my-4 border-t border-white/10"></div>
-              <p className="text-xs font-semibold text-white/40 uppercase tracking-wider px-4 py-2">
+              <div className="my-4 border-t border-gray-200"></div>
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
                 Account
               </p>
               <Link
@@ -112,8 +112,8 @@ const navItems = [
             </>
           ) : (
             <>
-              <div className="my-4 border-t border-white/10"></div>
-              <p className="text-xs font-semibold text-white/40 uppercase tracking-wider px-4 py-2">
+              <div className="my-4 border-t border-gray-200"></div>
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
                 More
               </p>
               <Link
@@ -133,8 +133,8 @@ const navItems = [
                 <span>Contact Us</span>
               </Link>
 
-              <div className="my-4 border-t border-white/10"></div>
-              <p className="text-xs font-semibold text-white/40 uppercase tracking-wider px-4 py-2">
+              <div className="my-4 border-t border-gray-200"></div>
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
                 Profile
               </p>
               <Link
@@ -163,7 +163,7 @@ const navItems = [
                     logout();
                     setMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-500/20 hover:bg-red-500/30 text-red-200 rounded-xl transition-all duration-200"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-all duration-200"
                 >
                   <FiLogOut className="w-5 h-5" />
                   <span>Logout</span>
@@ -173,7 +173,7 @@ const navItems = [
           )}
         </div>
 
-        <div className="p-4 text-center text-xs text-white/30 border-t border-white/10 mt-auto">
+        <div className="p-4 text-center text-xs text-gray-400 border-t border-gray-200 mt-auto">
           <p>© {new Date().getFullYear()} BuyNest. All rights reserved.</p>
         </div>
       </div>

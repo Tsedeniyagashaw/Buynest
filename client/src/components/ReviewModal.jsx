@@ -85,12 +85,12 @@ function ReviewModal({ product, orderId, onClose, onSuccess }) {
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Share your experience..."
-              className="w-full mt-2 border rounded-lg p-3 outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full mt-2 border rounded-lg p-3 outline-none focus:ring-2 focus:ring-gray-900"
               rows="4" />
           </div>
 
           <button disabled={loading}
-            className=" w-full bg-violet-600 hover:bg-violet-700 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+            className=" w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg font-semibold disabled:opacity-50"
           >
             {loading ? "Submitting..." : "Submit Review"}
           </button>

@@ -99,17 +99,17 @@ const [reviewLoading, setReviewLoading] = useState(true);
 </div>
 
         <div className="">
-          <div className="text-2xl font-bold text-purple-600">
+          <div className="text-2xl font-bold text-gray-900">
             ETB {product.price}
           </div>
 
             <div className="flex items-center gap-3 pt-2">
           <span className="font-medium text-gray-700">Quantity:</span>
 
-          <div className="flex items-center border border-violet-200 rounded-lg overflow-hidden">
+          <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
             <button
               onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-              className="px-3 py-1 bg-violet-100 hover:bg-violet-200"
+              className="px-3 py-1 bg-gray-100 hover:bg-gray-200"
             >
               -
             </button>
@@ -118,7 +118,7 @@ const [reviewLoading, setReviewLoading] = useState(true);
 
             <button
               onClick={() => setQty((prev) => Math.min(product.stock ?? prev + 1, prev + 1))}
-              className="px-3 py-1 bg-violet-100 hover:bg-violet-200"
+              className="px-3 py-1 bg-gray-100 hover:bg-gray-200"
             >
               +
             </button>
@@ -147,15 +147,15 @@ const [reviewLoading, setReviewLoading] = useState(true);
         </div>
 
         <p className="text-sm text-gray-500">{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>
-        <button onClick={handleAddToCart} disabled={product.stock === 0} className="w-full sm:w-1/2 mt-3 disabled:cursor-not-allowed disabled:opacity-50 bg-violet-600 text-white py-3 rounded-lg font-semibold hover:bg-violet-700 transition">
+        <button onClick={handleAddToCart} disabled={product.stock === 0} className="w-full sm:w-1/2 mt-3 disabled:cursor-not-allowed disabled:opacity-50 bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition">
           Add to Cart
         </button>
      
 
         <div className="grid grid-cols-3 gap-2 text-center text-xs text-gray-500 mt-4">
-          <div className="border border-violet-200  rounded-lg p-2">Secure Payment</div>
-          <div className="border border-violet-200  rounded-lg p-2">Fast Delivery</div>
-          <div className="border border-violet-200  rounded-lg p-2">Easy Return</div>
+          <div className="border border-gray-200  rounded-lg p-2">Secure Payment</div>
+          <div className="border border-gray-200  rounded-lg p-2">Fast Delivery</div>
+          <div className="border border-gray-200  rounded-lg p-2">Easy Return</div>
         </div>
       </div>
       <div className="flex flex-col lg:flex-row gap-5 flex-1">
