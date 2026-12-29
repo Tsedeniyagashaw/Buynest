@@ -40,7 +40,7 @@ function Login() {
       }
     } catch (err) {
       console.log(err.response?.data);
-      alert("Login Failed");
+      alert(err.response?.data?.message || "Login Failed");
     } finally {
       setIsLoading(false);
     }

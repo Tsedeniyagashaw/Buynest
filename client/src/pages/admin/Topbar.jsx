@@ -69,7 +69,7 @@ function Topbar() {
           },
         });
 
-        const unreadNotifications = res.data.filter((n) => !n.read);
+        const unreadNotifications = res.data.filter((n) => !n.isRead);
 
         setNotifications(unreadNotifications);
         setUnreadCount(unreadNotifications.length);
@@ -91,7 +91,7 @@ function Topbar() {
       if (!token) return;
 
       await API.put(
-        `/notifications/${notification._id}`,
+        `/notifications/${notification._id}/read`,
         { read: true },
         {
           headers: {
@@ -280,7 +280,7 @@ function Topbar() {
                             </p>
                           </div>
 
-                          {!notification.read && (
+                          {!notification.isRead && (
                             <span
                               className=" w-2 h-2 bg-gray-900 rounded-full  flex-shrink-0
                               mt-2"
@@ -292,15 +292,6 @@ function Topbar() {
                   )}
                 </div>
 
-                {notifications.length > 0 && (
-                  <div className="p-2 border-t border-gray-100 bg-gray-50 " >
-                    <button
-                      onClick={() => { setShowNotifications(false); navigate("/admin/notifications"); }}
-                      className=" w-full text-center text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 font-medium py-2 rounded-lg transition-colors " >
-                      View all notifications
-                    </button>
-                  </div>
-                )}
               </div>
             </>
           )}

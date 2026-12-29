@@ -14,13 +14,14 @@ const createFeedback = async (req, res) => {
             message
         });
 
+        const sender = await User.findById(req.user.id).select("firstName");
         const admins = await User.find({ role: "admin" });
         for (const admin of admins) {
 
             await Notification.create({
                 user: admin._id,
                  type: "feedback",
-                message: `${req.user.firstName} submitted new feedback.`
+                message: `${sender.firstName} submitted new feedback.`
             });
         }
 
@@ -77,6 +78,7 @@ const updateFeedbackStatus = async(req,res)=>{
 
         await Notification.create({
             user:feedback.user,
+            type:"feedback",
             message:`Your feedback "${feedback.subject}" has been ${feedback.status}.`
         });
 

@@ -1,11 +1,20 @@
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const router = express.Router();
+
+// Only failed attempts count: 10 per IP address every 15 minutes.
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    message: { message: "Too many failed attempts. Please try again in 15 minutes." },
+});
 
 const { register, login,googleLogin, authorizeRoles, getProfile, updateProfile, changePassword } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
 
 router.post("/register", register);
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 router.get("/profile",protect,getProfile);
 router.put("/profile",protect,updateProfile);
 router.put("/change-password",protect,changePassword);
