@@ -1,10 +1,11 @@
+import { Menu } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
 import { Search, Bell, User, ChevronDown, Settings, LogOut, HelpCircle, MessageSquare, X, CheckCircle, AlertCircle, ShoppingBag, Package, Truck } from "lucide-react";
 import UserMenu from "../../components/UserMenu";
 
-function SellerTopbar() {
+function SellerTopbar({ onMenu }) {
   const [user, setUser] = useState(null);
   const { search, setSearch } = useSearch();
   const [notifications, setNotifications] = useState([]);
@@ -126,9 +127,12 @@ function SellerTopbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm">
-      <div className="flex items-center justify-between px-4 md:px-6 h-16">
+      <div className="flex items-center justify-between gap-2 px-3 md:px-6 h-16">
         
-        <div className="flex-1 max-w-xl">
+        <button type="button" onClick={onMenu} aria-label="Open menu" className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 hover:bg-gray-100 md:hidden">
+          <Menu className="h-5 w-5" />
+        </button>
+        <div className="min-w-0 flex-1 max-w-xl">
           <div className={`
             relative flex items-center transition-all duration-200
             ${isSearchFocused ? 'ring-2 ring-violet-500 ring-opacity-50' : ''}
@@ -138,7 +142,7 @@ function SellerTopbar() {
             }`} />
             <input
               type="text"
-              placeholder="Search products, orders, customers..."
+              placeholder="Search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
@@ -172,7 +176,7 @@ function SellerTopbar() {
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="fixed inset-x-2 top-16 md:absolute md:inset-x-auto md:right-0 md:top-auto md:mt-2 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
                   <div>
                     <h2 className="font-bold text-gray-900">

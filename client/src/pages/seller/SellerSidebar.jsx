@@ -5,7 +5,7 @@ import { useState, useEffect, useContext } from "react";
 import API from "../../services/api";
 
 function SellerSidebar() {
-  const [isExpanded, setIsExpanded] = useState(() => window.innerWidth >= 768);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [user, setUser] = useState(null);
   const { logout } = useContext(AuthContext);
@@ -58,7 +58,7 @@ function SellerSidebar() {
     `}>
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="absolute -right-3 top-20 bg-white border border-gray-200 rounded-full p-1.5 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-110 z-10"
+        className="hidden md:block absolute -right-3 top-20 bg-white border border-gray-200 rounded-full p-1.5 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-110 z-10"
       >
         <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform duration-300 ${isExpanded ? 'rotate-0' : 'rotate-180'}`} />
       </button>

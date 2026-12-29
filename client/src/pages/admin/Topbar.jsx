@@ -1,3 +1,4 @@
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import API from "../../services/api";
 import { useEffect } from "react";
@@ -8,7 +9,7 @@ import { Store, Bell, Package } from "lucide-react";
 import UserMenu from "../../components/UserMenu";
 import { useNavigate } from "react-router-dom";
 
-function Topbar() {
+function Topbar({ onMenu }) {
   const [admin, setAdmin] = useState(null);
   const { search, setSearch } = useSearch();
   const [user, setUser] = useState(null);
@@ -174,9 +175,12 @@ function Topbar() {
   };
 
   return (
-    <div className="h-30 bg-white border-b border-gray-200 flex items-center justify-between px-6 sticky top-0 z-40">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="min-w-0">
+    <div className="shrink-0 bg-white border-b border-gray-200 flex items-center justify-between gap-2 px-3 py-3 md:px-6 md:py-6 sticky top-0 z-40">
+       <div className="flex items-center gap-3 min-w-0">
+        <button type="button" onClick={onMenu} aria-label="Open menu" className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 hover:bg-gray-100 md:hidden">
+          <Menu className="h-5 w-5" />
+        </button>
+                <div className="hidden min-w-0 lg:block">
           <h1 className="text-lg font-semibold text-gray-900 truncate">
             Welcome back
             {admin?.firstName ? `, ${admin.firstName}` : ""}
@@ -194,8 +198,8 @@ function Topbar() {
         )}
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="relative w-52 md:w-64 lg:w-80">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-2 md:gap-3">
+        <div className="relative min-w-0 flex-1 md:max-w-xs">
           <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
 
           <input
@@ -229,7 +233,7 @@ function Topbar() {
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
 
-              <div className=" absolute right-0 mt-3 w-80 md:w-96 bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden z-50 " >
+              <div className=" fixed inset-x-2 top-16 md:absolute md:inset-x-auto md:right-0 md:top-auto md:mt-3 md:w-96 bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden z-50 " >
                 <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100">
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
