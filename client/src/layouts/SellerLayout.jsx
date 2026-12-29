@@ -7,11 +7,11 @@ import { SearchProvider } from "../context/SearchContext";
 function SellerLayout() {
   return (
     <SearchProvider >
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex h-dvh overflow-hidden bg-gray-100">
       <SellerSidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <SellerTopbar />
-        <main className="flex-1 p-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
           <Outlet />
         </main>
       </div>
