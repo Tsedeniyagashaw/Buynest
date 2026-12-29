@@ -1,9 +1,20 @@
 const Cart = require("../models/Cart");
+const Product = require("../models/Product");
+
+const isValidQuantity = (q) => Number.isInteger(q) && q >= 1;
 
 const addToCart = async (req, res) => {
     try {
         const userId = req.user.id;
-        const { productId, quantity} = req.body;
+        const { productId, quantity = 1 } = req.body;
+
+        if (!isValidQuantity(quantity)) {
+            return res.status(400).json({ message: "Quantity must be a whole number of at least 1" });
+        }
+        const product = await Product.findById(productId);
+        if (!product || product.isActive === false) {
+            return res.status(404).json({ message: "Product is not available" });
+        }
 
         let cart = await Cart.findOne({ user: userId});
 
@@ -17,6 +28,10 @@ const addToCart = async (req, res) => {
         const existingItem = cart.items.find(
             (item) => item.product.toString() === productId
         );
+
+        if ((existingItem?.quantity || 0) + quantity > product.stock) {
+            return res.status(400).json({ message: `Only ${product.stock} in stock` });
+        }
 
         if (existingItem) {
             existingItem.quantity += quantity;
@@ -58,6 +73,14 @@ const getCart = async (req, res) => {
 const updateCartItem = async (req, res) => {
     try {
         const { productId, quantity } = req.body;
+
+        if (!isValidQuantity(quantity)) {
+            return res.status(400).json({ message: "Quantity must be a whole number of at least 1" });
+        }
+        const product = await Product.findById(productId);
+        if (product && quantity > product.stock) {
+            return res.status(400).json({ message: `Only ${product.stock} in stock` });
+        }
 
         const cart = await Cart.findOne({ user: req.user.id });
 

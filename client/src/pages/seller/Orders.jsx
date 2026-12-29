@@ -275,29 +275,14 @@ function SellerOrders() {
                         </span>
 
                         <div className="relative">
-                          <select
-                            value={order.status}
-                            onChange={(e) =>
-                              updateStatus(
-                                order._id,
-                                e.target.value
-                              )
-                            }
-                            className="appearance-none px-3 pr-8 py-1.5 bg-white border border-gray-200 rounded-md text-xs font-medium text-gray-700 outline-none cursor-pointer hover:bg-gray-50 focus:border-gray-400 focus:ring-2 focus:ring-gray-100"
+                          {order.status === "paid" && (
+                          <button
+                            onClick={() => updateStatus(order._id, "shipped")}
+                            className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white"
                           >
-                            <option value="pending">
-                              Set Pending
-                            </option>
-                            <option value="paid">
-                              Set Paid
-                            </option>
-                            <option value="shipped">
-                              Set Shipped
-                            </option>
-                            <option value="delivered">
-                              Set Delivered
-                            </option>
-                          </select>
+                            Mark as shipped
+                          </button>
+                        )}
 
                           <ArrowUpDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
                         </div>

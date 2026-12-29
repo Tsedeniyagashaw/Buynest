@@ -90,6 +90,7 @@ function ProductCard({ product }) {
       alert("Added to Cart");
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
+      alert(error.response?.data?.message || "Please login to add items to your cart.");
       console.log(error.response?.data);
     }
   };
@@ -102,7 +103,8 @@ function ProductCard({ product }) {
         className="relative block overflow-hidden bg-gray-100"
       >
         <img
-          src={prod}
+          src={product.image || prod}
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }}
           alt={product.name}
           className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
         />
@@ -156,7 +158,7 @@ function ProductCard({ product }) {
 
         <button
           onClick={() => handleAddToCart(product._id)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-sm bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
         >
           <FiShoppingCart size={18} />
           Add to Cart

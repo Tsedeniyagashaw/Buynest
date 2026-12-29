@@ -2,6 +2,7 @@ import { useState } from "react";
 import Header from "../components/Header";
 import Navbar from "../components/Navbar";
 import { Outlet } from "react-router-dom";
+import AIChat from "../components/AIChat";
 import Footer from "../components/Footer";
 
 function Layout() {
@@ -18,6 +19,7 @@ function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <AIChat />
     </div>
   );
 }

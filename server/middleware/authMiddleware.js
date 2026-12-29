@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
 
-const protect = ( req, res, next) => {
+const User = require("../models/user");
+
+const protect = async (req, res, next) => {
     try {
         let token;
 
@@ -22,8 +24,12 @@ const protect = ( req, res, next) => {
             token,
             process.env.JWT_SECRET
         );
-        console.log(decoded);
-        req.user = decoded;
+        // Check the database so blocked or deleted accounts lose access immediately.
+        const user = await User.findById(decoded.id).select("role isBlocked");
+        if (!user || user.isBlocked) {
+            return res.status(403).json({ message: "Your account is not active" });
+        }
+        req.user = { id: decoded.id, role: user.role };
 
         next();
     }

@@ -9,11 +9,11 @@ const userSchema = new mongoose.Schema(
         }, 
         middleName: {
             type: String,
-            required: true
+            required: false
         },
         lastName: {
             type: String,
-            required: true
+            required: function () { return !this.googleId; }
         },
         email:
         {
@@ -24,13 +24,15 @@ const userSchema = new mongoose.Schema(
         },
         phoneNumber: {
             type: String,
-            required: true
+            required: function () { return !this.googleId; }
         },
          password: 
         {
            type: String,
              default:null
         },
+        googleId: String,
+        profileImage: String,
         role: {
             type: String,
             enum: ["buyer", "seller", "admin"],
