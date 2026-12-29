@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
@@ -43,12 +44,12 @@ function SellerProducts() {
     fetchProducts();
   }, []);
 
-  const showError = (err) => alert(err.response?.data?.message || "Something went wrong");
+  const showError = (err) => toast.error(err.response?.data?.message || "Something went wrong");
   const missing = (p) => ["name", "description", "price", "category", "image"].some((f) => !String(p[f] ?? "").trim());
   const fillAll = "Fill in the name, description, price, category and image URL.";
 
   const handleCreateProduct = async () => {
-    if (missing(newProduct)) return alert(fillAll);
+    if (missing(newProduct)) return toast.error(fillAll);
     try {
       const token = localStorage.getItem("token");
 
@@ -76,7 +77,7 @@ function SellerProducts() {
   };
 
   const handleUpdateProduct = async () => {
-    if (missing(editingProduct)) return alert(fillAll);
+    if (missing(editingProduct)) return toast.error(fillAll);
     try {
       const token = localStorage.getItem("token");
 
@@ -331,6 +332,7 @@ function SellerProducts() {
                             onClick={() => setEditingProduct(product)}
                             className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
                             title="Edit product"
+                            aria-label="Edit product"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -340,6 +342,7 @@ function SellerProducts() {
                             onClick={() => setDeleteId(product._id)}
                             className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                             title="Delete product"
+                            aria-label="Delete product"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -504,6 +507,7 @@ function ProductModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close"
             className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="w-5 h-5" />
@@ -659,12 +663,13 @@ function FormField({ label, icon: Icon, children }) {
   return (
     <div>
 
-      <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-2">
+      <label className="block">
+        <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-2">
         {Icon && <Icon className="w-3.5 h-3.5 text-gray-400" />}
         {label}
+        </span>
+        {children}
       </label>
-
-      {children}
 
     </div>
   );

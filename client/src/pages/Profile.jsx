@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../services/api";
 
@@ -59,12 +60,12 @@ function Profile() {
         );
 
         setUser(res.data.user);
-        alert("Profile updated successfully!");
+        toast.success("Profile updated successfully!");
 
     } 
     catch (error) {
         console.log(error.response?.data);
-        alert("Something went wrong!");
+        toast.error("Something went wrong!");
     }
 
 };

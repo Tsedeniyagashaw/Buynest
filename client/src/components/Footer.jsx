@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import {FiFacebook,FiTwitter,FiInstagram,FiYoutube,FiMail,FiMapPin,FiPhone,FiSend,FiChevronRight,} from "react-icons/fi";
 
@@ -34,7 +35,7 @@ function Footer() {
     console.log("Newsletter subscription:", email);
 
     e.target.reset();
-    alert("Thank you for subscribing!");
+    toast.success("Thank you for subscribing!");
   };
 
   return (

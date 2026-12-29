@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import API from "../../services/api";
 import { X } from "lucide-react";
@@ -28,7 +29,7 @@ function AddAdminModal({ open, onClose }) {
         },
       );
 
-      alert("Admin created successfully!");
+      toast.success("Admin created successfully!");
 
       setFormData({
         firstName: "",
@@ -42,7 +43,7 @@ function AddAdminModal({ open, onClose }) {
       onClose();
     } catch (err) {
       console.log(err.response?.data);
-      alert(err.response?.data?.message || "Something went wrong");
+      toast.error(err.response?.data?.message || "Something went wrong");
     }
   };
 

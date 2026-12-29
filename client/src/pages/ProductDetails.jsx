@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import API from "../services/api"
@@ -61,16 +62,16 @@ const [reviewLoading, setReviewLoading] = useState(true);
 
   const handleAddToCart = async () => {
     const token = localStorage.getItem("token");
-    if (!token) return alert("Please login to add items to your cart.");
+    if (!token) return toast.error("Please login to add items to your cart.");
 
     try {
       await API.post("/cart", { productId: product._id, quantity: qty }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       window.dispatchEvent(new Event("cartUpdated"));
-      alert("Added to Cart");
+      toast.success("Added to Cart");
     } catch (error) {
-      alert(error.response?.data?.message || "Could not add to cart");
+      toast.error(error.response?.data?.message || "Could not add to cart");
     }
   };
 

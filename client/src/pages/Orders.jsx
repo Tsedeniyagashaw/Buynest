@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import ReviewModal from "../components/ReviewModal";
@@ -65,7 +66,7 @@ function Orders() {
         setNotice("No completed payment was found for this order yet.");
       }
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
     setBusy(null);
   };

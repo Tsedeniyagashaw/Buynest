@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState, useContext } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
@@ -40,7 +41,7 @@ function Login() {
       }
     } catch (err) {
       console.log(err.response?.data);
-      alert(err.response?.data?.message || "Login Failed");
+      toast.error(err.response?.data?.message || "Login Failed");
     } finally {
       setIsLoading(false);
     }
@@ -135,7 +136,7 @@ function Login() {
                   }
                 } catch (err) {
                   console.log(err.response?.data);
-                  alert("Google login failed");
+                  toast.error("Google login failed");
                 }
               }}
               onError={() => {

@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../services/api";
 import { Link, useNavigate } from "react-router-dom";
@@ -38,10 +39,10 @@ function Cart() {
       );
 
       window.dispatchEvent(new Event("cartUpdated"));
-      alert(`Order ${res.data._id.slice(-8)} placed. Pay for it on the Orders page.`);
+      toast.success(`Order ${res.data._id.slice(-8)} placed. Pay for it on the Orders page.`);
       navigate("/orders");
     } catch (error) {
-      alert(error.response?.data?.message || "Checkout failed");
+      toast.error(error.response?.data?.message || "Checkout failed");
     } finally {
       setPlacing(false);
     }
@@ -82,7 +83,7 @@ function Cart() {
 
       setCart(res.data);
     } catch (error) {
-      alert(error.response?.data?.message || "Could not update quantity");
+      toast.error(error.response?.data?.message || "Could not update quantity");
     }
   };
 

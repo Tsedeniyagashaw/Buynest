@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
@@ -17,7 +18,7 @@ function AdminFeedback() {
       setFeedbacks((prev) => prev.map((f) => (f._id === selected._id ? { ...f, status: data.feedback.status } : f)));
       setSelected(null);
     } catch (error) {
-      alert(error.response?.data?.message || "Could not update the feedback");
+      toast.error(error.response?.data?.message || "Could not update the feedback");
     }
   };
 

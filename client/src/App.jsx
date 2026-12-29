@@ -1,4 +1,5 @@
 import { Routes, Route} from "react-router-dom"
+import { Toaster } from "react-hot-toast"
 import Home from "./pages/Home"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
@@ -37,6 +38,7 @@ function App() {
 
   return (
   <div >
+    <Toaster position="top-center" />
     {/* <Header />
     <Navbar /> */}
 
@@ -44,6 +46,7 @@ function App() {
   <Route path="/" element={<Layout />}>
     <Route index element={<Home />} />
     <Route path="search" element={<Search />} />
+    <Route path="*" element={<p className="p-10 text-center text-gray-500">Page not found.</p>} />
     <Route path="login" element={<Login />} />
     <Route path="register" element={<Register />} />
     <Route path="product" element={<Products />} />

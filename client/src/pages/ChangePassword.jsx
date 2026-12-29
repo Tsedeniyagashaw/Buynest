@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import API from "../services/api";
 
@@ -26,7 +27,7 @@ const submit = async()=>{
 
     if(passwords.newPassword !== passwords.confirmPassword){
 
-        alert("Passwords do not match");
+        toast.error("Passwords do not match");
         return;
 
     }
@@ -51,13 +52,13 @@ const submit = async()=>{
         );
 
 
-        alert(res.data.message);
+        toast.success(res.data.message);
 
 
     }
     catch(error){
 
-        alert(error.response?.data?.message);
+        toast.error(error.response?.data?.message);
 
     }
 

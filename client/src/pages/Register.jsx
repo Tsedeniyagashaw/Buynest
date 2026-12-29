@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import API from "../services/api";
 
@@ -24,7 +25,7 @@ function Register() {
       const res = await API.post("/auth/register", form);
 
       console.log(res.data);
-      alert("Registered Successfully");
+      toast.success("Registered Successfully");
 
       setForm({
         firstName: "",

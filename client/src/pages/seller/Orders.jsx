@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
@@ -52,7 +53,7 @@ function SellerOrders() {
         )
       );
     } catch (err) {
-      alert(err.response?.data?.message || "Could not update the order");
+      toast.error(err.response?.data?.message || "Could not update the order");
     }
   };
 

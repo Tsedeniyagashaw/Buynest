@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import API from "../services/api";
 
@@ -10,7 +11,7 @@ function ReviewModal({ product, orderId, onClose, onSuccess }) {
     e.preventDefault();
 
     if (rating === 0) {
-      alert("Please select a rating");
+      toast.error("Please select a rating");
       return;
     }
 
@@ -32,7 +33,7 @@ function ReviewModal({ product, orderId, onClose, onSuccess }) {
         },
       );
 
-      alert("Review submitted successfully");
+      toast.success("Review submitted successfully");
 
       onSuccess();
 
@@ -40,7 +41,7 @@ function ReviewModal({ product, orderId, onClose, onSuccess }) {
     } catch (error) {
       console.log(error.response?.data);
 
-      alert(error.response?.data?.message || "Failed to submit review");
+      toast.error(error.response?.data?.message || "Failed to submit review");
     } finally {
       setLoading(false);
     }

@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
 import API from "../services/api";
 
@@ -31,11 +32,11 @@ function FeedbackModal({ onClose }) {
         },
       });
 
-      alert("Feedback submitted successfully!");
+      toast.success("Feedback submitted successfully!");
 
       onClose();
     } catch (error) {
-      alert(error.response?.data?.message);
+      toast.error(error.response?.data?.message);
     } finally {
       setLoading(false);
     }
