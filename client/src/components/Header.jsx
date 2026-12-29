@@ -21,7 +21,6 @@ function Header({ onMenuToggle, menuOpen }) {
       try {
         const token = localStorage.getItem("token");
         if (!token) return;
-
         const res = await API.get("/auth/profile", {
           headers: { Authorization: `Bearer ${token}` },
         });
