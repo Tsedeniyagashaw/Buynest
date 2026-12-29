@@ -5,6 +5,8 @@ import ProductCard from "../components/ProductCard";
 function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [category, setCategory] = useState("");
+  const [sort, setSort] = useState("");
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -51,35 +53,30 @@ function Products() {
     );
   }
 
+  const categories = [...new Set(products.map((p) => p.category))].sort();
+  const shown = products.filter((p) => !category || p.category === category);
+  if (sort) shown.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
+  const select = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm";
+
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-2">
-          <p className="text-sm font-medium uppercase tracking-wider text-gray-500">
-            Explore our collection
-          </p>
-
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Available Products
-          </h1>
-
-          <p className="text-sm text-gray-500 sm:text-base">
-            Browse and discover products from our sellers.
-          </p>
-        </div>
-
-        <div className="mb-6 flex items-center justify-between border-b border-gray-200 pb-4">
-          <p className="text-sm text-gray-500">
-            <span className="font-semibold text-gray-900">
-              {products.length}
-            </span>{" "}
-            {products.length === 1 ? "product" : "products"} available
-          </p>
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <h1 className="mr-auto text-2xl font-bold text-gray-900">Products ({shown.length})</h1>
+          <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} className={select}>
+            <option value="">All categories</option>
+            {categories.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select aria-label="Sort by price" value={sort} onChange={(e) => setSort(e.target.value)} className={select}>
+            <option value="">Sort</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
         </div>
 
         {products.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {products.map((product) => (
+            {shown.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
           </div>

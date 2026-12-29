@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { useContext, useState, useEffect } from "react";
+import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import profile from '../assets/profile.png';
 import {  FiShoppingCart,  FiHome, FiPackage, FiLogIn, FiUserPlus,FiClipboard,FiInfo,FiPhone,FiUser,FiSettings,
@@ -8,28 +8,6 @@ import {  FiShoppingCart,  FiHome, FiPackage, FiLogIn, FiUserPlus,FiClipboard,Fi
 function Navbar({ menuOpen, setMenuOpen }) {
   const { token, logout, user } = useContext(AuthContext);
   const location = useLocation();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const linkClass = (path) => {
-    const isActive = location.pathname === path;
-    return `
-      relative flex items-center h-full transition-all duration-300 
-      ${isActive ? 'text-gray-600' : 'text-gray-600 hover:text-gray-900'}
-      after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-white 
-      after:transition-all after:duration-300 
-      ${isActive ? 'after:w-full' : 'after:w-0 hover:after:w-full'}
-      px-3 py-2 rounded-lg hover:bg-white/10
-    `;
-  };
-
   const mobileLinkClass = (path) => {
     const isActive = location.pathname === path;
     return `
@@ -51,58 +29,6 @@ const navItems = [
 
   return (
     <>
-      <nav className="hidden md:block items-center justify-center h-12 px-6 lg:px-13 bg-white border-b border-gray-200">
-        <div className="flex gap-1 items-center justify-center h-full">
-          {navItems.map((item) => (
-            <Link 
-              key={item.path}
-              to={item.path} 
-              className={linkClass(item.path)}
-            >
-              <item.icon className="w-4 h-4 mr-2" />
-              {item.label}
-            </Link>
-          ))}
-
-          {!token ? (
-            <>
-              <Link to="/login" className={linkClass('/login')}>
-                <FiLogIn className="w-4 h-4 mr-2" />
-                Login
-              </Link>
-              <Link to="/register" className={linkClass('/register')}>
-                <FiUserPlus className="w-4 h-4 mr-2" />
-                Register
-              </Link>
-            </>
-          ) : (
-            <>
-              {/* <Link to="/about" className={linkClass('/about')}>
-                <FiInfo className="w-4 h-4 mr-2" />
-                About
-              </Link>
-              <Link to="/contact" className={linkClass('/contact')}>
-                <FiPhone className="w-4 h-4 mr-2" />
-                Contact
-              </Link> */}
-            </>
-          )
-          }
-        </div>
-
-        {/* {token && (
-   
-            <button 
-              onClick={logout} 
-              className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-all duration-200 hover:scale-105"
-            >
-              <FiLogOut className="w-4 h-4" />
-              Logout
-            </button>
-      
-        )} */}
-      </nav>
-
       <div className={`
         md:hidden fixed inset-y-0 left-0 z-50 w-80 
         bg-gradient-to-b from-violet-900 to-indigo-900 text-white

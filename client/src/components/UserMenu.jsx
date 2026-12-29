@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import FeedbackModal from "./FeedbackModal";
 import { FiUser, FiLock,FiSettings,FiLogOut,FiChevronDown,FiShield,FiShoppingBag,FiHeart,FiGrid,FiMessageSquare,} from "react-icons/fi";
 
@@ -35,8 +36,9 @@ function UserMenu({ user }) {
     return `${first?.[0] || ""}${last?.[0] || ""}`.toUpperCase();
   };
 
+  const { logout: signOut } = useContext(AuthContext);
   const logout = () => {
-    localStorage.removeItem("token");
+    signOut();
     navigate("/login");
   };
 

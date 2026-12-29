@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 function ProductCard({ product }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [status, setStatus] = useState("");
   const [wishlistLoading, setWishlistLoading] = useState(false);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ function ProductCard({ product }) {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        alert("Please login first");
+        setStatus("Log in to save items");
         return;
       }
 
@@ -87,10 +88,10 @@ function ProductCard({ product }) {
         },
       );
 
-      alert("Added to Cart");
+      setStatus("Added to cart");
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
-      alert(error.response?.data?.message || "Please login to add items to your cart.");
+      setStatus(error.response?.data?.message || "Log in to add to cart");
       console.log(error.response?.data);
     }
   };
@@ -123,46 +124,29 @@ function ProductCard({ product }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2 flex items-center gap-2">
-          <div className="flex items-center gap-0.5">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <FiStar  key={star} size={15}
-                className={ star <= Math.round(product.averageRating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}  />
-            ))}
-          </div>
-
-          <span className="text-xs text-gray-500">
-            {product.averageRating || 0} ({product.numReviews || 0})
-          </span>
-        </div>
+        {product.numReviews > 0 && (
+          <p className="mb-1 flex items-center gap-1 text-xs text-gray-500">
+            <FiStar className="fill-yellow-400 text-yellow-400" />
+            {Number(product.averageRating).toFixed(1)} ({product.numReviews})
+          </p>
+        )}
 
         <Link to={`/products/${product._id}`}>
           <h2 className="line-clamp-1 text-lg font-semibold text-gray-900 transition hover:text-gray-600">
             {product.name}
           </h2>
-
-          <p className="mt-2 line-clamp-2 text-sm leading-5 text-gray-500">
-            {product.description}
-          </p>
         </Link>
 
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <p className="text-xl font-bold text-gray-900">
-            ${product.price}
-          </p>
-
-          <p className="max-w-[150px] truncate text-xs text-gray-400">
-            {product.seller.email}
-          </p>
-        </div>
+        <p className="mt-2 text-xl font-bold text-gray-900">${product.price}</p>
 
         <button
           onClick={() => handleAddToCart(product._id)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-sm bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
         >
           <FiShoppingCart size={18} />
-          Add to Cart
+          Add to cart
         </button>
+        <p role="status" className="mt-2 min-h-4 text-center text-xs text-gray-600">{status}</p>
       </div>
     </div>
   );
