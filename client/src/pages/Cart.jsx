@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import { useNavigate } from "react-router-dom";
 import prod from "/public/macbook-air-m1-838.jpg";
 
 function Cart() {
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   const handleCheckout = async () => {
     try {
@@ -26,10 +28,11 @@ function Cart() {
         },
       );
 
-      alert("Order Successfully placed");
-      console.log(res.data);
+      window.dispatchEvent(new Event("cartUpdated"));
+      alert(`Order ${res.data._id.slice(-8)} placed. Pay for it on the Orders page.`);
+      navigate("/orders");
     } catch (error) {
-      console.log(error.response?.data);
+      alert(error.response?.data?.message || "Checkout failed");
     }
   };
 
@@ -68,7 +71,7 @@ function Cart() {
 
       setCart(res.data);
     } catch (error) {
-      console.log(error.response?.data);
+      alert(error.response?.data?.message || "Could not update quantity");
     }
   };
 
@@ -165,7 +168,8 @@ function Cart() {
                 {/* Product Image */}
                 <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:h-32 sm:w-32">
                   <img
-                    src={prod}
+                    src={item.product.image || prod}
+                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }}
                     alt={item.product.name}
                     className="h-full w-full object-contain"
                   />

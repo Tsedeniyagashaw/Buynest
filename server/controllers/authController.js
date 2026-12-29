@@ -10,6 +10,10 @@ const register = async (req, res) => {
     try {
         const {firstName,middleName, lastName, email, phoneNumber,password, role } = req.body;
 
+        if (typeof email !== "string" || typeof password !== "string" || password.length < 6) {
+            return res.status(400).json({ message: "A valid email and a password of at least 6 characters are required" });
+        }
+
         const existingUser = await User.findOne({ email });
 
         if(existingUser){
@@ -17,10 +21,14 @@ const register = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const user = new User({ firstName, middleName, lastName,  email,  phoneNumber,  password: hashedPassword, role });
+        // Public sign-up can only create buyers and sellers. Only a logged-in admin can create an admin.
+        const isAdminRequest = req.user?.role === "admin";
+        const safeRole = isAdminRequest ? role : (role === "seller" ? "seller" : "buyer");
+
+        const user = new User({ firstName, middleName, lastName, email, phoneNumber, password: hashedPassword, role: safeRole });
         await user.save();
 
-        if (role === "seller") {
+        if (safeRole === "seller") {
             const admins = await User.find({ role: "admin"  });
 
             for (const admin of admins) {
@@ -43,8 +51,11 @@ const register = async (req, res) => {
 const login = async (req, res) => {
     try{
         const { email, password } = req.body;
+        if (typeof email !== "string" || typeof password !== "string") {
+            return res.status(400).json({ message: "Invalid Credentials" });
+        }
         const user = await User.findOne({ email });
-    if(!user){
+    if(!user || !user.password){
         return res.status(400).json({
             message: "Invalid Credentials"
         })
@@ -95,21 +106,26 @@ const googleLogin = async (req, res) => {
 
     const { credential } = req.body;
 
-    const ticket = await client.verifyIdTFoken({
+    const ticket = await client.verifyIdToken({
       idToken: credential,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
 
     const payload = ticket.getPayload();
 
-    const { email, name, picture, sub: googleId } = payload;
+    const { email, email_verified, given_name, family_name, name, picture, sub: googleId } = payload;
+    if (!email_verified) {
+      return res.status(401).json({ message: "Google email is not verified" });
+    }
 
     let user = await User.findOne({ email });
 
 
     if (!user) {
       user = await User.create({
-        name, email,
+        firstName: given_name || name,
+        lastName: family_name || "",
+        email,
         googleId,
         profileImage: picture,
         role: "buyer"
@@ -198,6 +214,13 @@ const updateProfile = async (req, res) => {
             });
         }
 
+        const { email } = req.body;
+        if (email && email !== user.email) {
+            if (typeof email !== "string" || await User.exists({ email })) {
+                return res.status(400).json({ message: "That email is already in use" });
+            }
+        }
+
         user.firstName = req.body.firstName || user.firstName;
         user.middleName = req.body.middleName || user.middleName;
         user.lastName = req.body.lastName || user.lastName;
@@ -206,9 +229,10 @@ const updateProfile = async (req, res) => {
 
         await user.save();
 
+        const { password, ...safeUser } = user.toObject();
         res.json({
             message: "Profile updated successfully",
-            user
+            user: safeUser
         });
 
     } catch (error) {
@@ -231,8 +255,15 @@ const changePassword = async (req, res) => {
                 message:"User not found"
             });
         }
+        if (!user.password) {
+            return res.status(400).json({ message: "This account signs in with Google and has no password" });
+        }
+        if (typeof newPassword !== "string" || newPassword.length < 6) {
+            return res.status(400).json({ message: "New password must be at least 6 characters" });
+        }
+
         const isMatch = await bcrypt.compare(
-            currentPassword,
+            currentPassword || "",
             user.password
         );
 

@@ -13,6 +13,7 @@ const productSchema = new mongoose.Schema(
         },
         price: {
             type: Number,
+            min: 0,
             required:true
         },
         image: {
@@ -22,6 +23,12 @@ const productSchema = new mongoose.Schema(
         category: {
     type: String,
     required: true
+},
+stock: {
+  type: Number,
+  required: true,
+  min: 0,
+  default: 10
 },
 isActive: {
   type: Boolean,

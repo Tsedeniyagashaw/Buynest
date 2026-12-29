@@ -40,7 +40,9 @@ const getSellerStats = async (req, res) => {
     sellerOrders.forEach((order) => {
       order.orderItems.forEach((item) => {
         if (item.seller.toString() === req.user.id) {
-          revenue += item.product.price * item.quantity;
+          if (["paid", "shipped", "delivered"].includes(order.status)) {
+            revenue += item.price * item.quantity;
+          }
         }
       });
     });

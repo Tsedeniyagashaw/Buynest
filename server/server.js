@@ -1,6 +1,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const helmet = require("helmet");
+const Product = require("./models/Product");
 require("dotenv").config();
 
 
@@ -18,7 +20,8 @@ const aiRoutes = require("./routes/aiRoutes");
 
 const app = express();
 
-app.use(cors());
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
@@ -36,7 +39,11 @@ app.use("/api/ai", aiRoutes);
 
 mongoose
     .connect(process.env.MONGO_URI)
-    .then(()=> console.log("MongoDB connected"))
+    .then(async () => {
+        console.log("MongoDB connected");
+        // Give products created before stock tracking a starting quantity.
+        await Product.updateMany({ stock: { $exists: false } }, { $set: { stock: 10 } });
+    })
     .catch((err) => console.log(err));
 
 app.get("/", (req, res) => {

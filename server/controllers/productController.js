@@ -1,5 +1,6 @@
 const Product = require("../models/Product");
 const User = require("../models/user");
+const escapeRegex = require("../utils/escapeRegex");
 
 
 const createProduct = async ( req, res) => {
@@ -22,7 +23,7 @@ if (seller.role !== "seller") {
                 message: "Seller not Approved!"
             })
         }      
-        const { name, description, price, image, category } = req.body;
+        const { name, description, price, image, category, stock } = req.body;
 
         const product = await Product.create({
             name,
@@ -30,6 +31,7 @@ if (seller.role !== "seller") {
             price,
             image,
             category,
+            stock: stock === "" ? undefined : stock,
             seller: req.user.id,
 
         });
@@ -45,22 +47,18 @@ if (seller.role !== "seller") {
 
 const getProducts = async (req, res) => {
     try {
-        console.log(req.query);
-
         const keyword = req.query.search
             ? {
                   name: {
-                      $regex: req.query.search,
+                      $regex: escapeRegex(String(req.query.search)),
                       $options: "i",
                   },
               }
             : {};
 
-        console.log(keyword);
-
    const products = await Product.find({
     ...keyword,
-    // isActive: true
+    isActive: { $ne: false }
 })
             .populate("seller", "email role");
 
@@ -92,7 +90,7 @@ const getProductById = async( req, res) => {
 
 const getNewProducts = async (req, res) => {
     try {
-        const products = await Product.find()
+        const products = await Product.find({ isActive: { $ne: false } })
             .sort({ createdAt: -1 }) 
             .limit(8);
 
@@ -106,7 +104,7 @@ const getMyProducts = async (req, res) => {
     try {
         const products = await Product.find({
             seller: req.user.id,
-             
+            isActive: { $ne: false },
         });
         res.json(products);
     }
@@ -131,7 +129,7 @@ const updateProduct = async (req, res) => {
       });
     }
 
-    const allowedFields = ["name", "description", "price", "image", "category"];
+    const allowedFields = ["name", "description", "price", "image", "category", "stock"];
 
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
@@ -139,7 +137,7 @@ const updateProduct = async (req, res) => {
       }
     });
 
-    const updatedProduct = await product.save();
+    const updatedProduct = await product.save({ validateModifiedOnly: true });
 
     res.json(updatedProduct);
   } catch (error) {

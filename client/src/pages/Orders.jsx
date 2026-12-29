@@ -31,6 +31,17 @@ function Orders() {
     fetchOrders();
   }, []);
 
+  const orderAction = async (orderId, action) => {
+    try {
+      const res = await API.post(`/orders/${orderId}/${action}`, null, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      setOrders((prev) => prev.map((o) => (o._id === orderId ? res.data : o)));
+    } catch (error) {
+      alert(error.response?.data?.message || "Something went wrong");
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
@@ -135,6 +146,22 @@ function Orders() {
                       >
                         {order.status}
                       </span>
+
+                      {order.status === "pending" && (
+                        <div className="mt-3 flex flex-col gap-2">
+                          <button onClick={() => orderAction(order._id, "pay")} className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white">
+                            Pay now (demo)
+                          </button>
+                          <button onClick={() => orderAction(order._id, "cancel")} className="text-xs font-medium text-red-500">
+                            Cancel order
+                          </button>
+                        </div>
+                      )}
+                      {order.status === "shipped" && (
+                        <button onClick={() => orderAction(order._id, "confirm")} className="mt-3 block rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold">
+                          Confirm delivery
+                        </button>
+                      )}
                     </td>
 
                     <td className="px-5 py-5 align-top">

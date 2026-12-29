@@ -1,18 +1,19 @@
-const Groq = require("groq-sdk");
+const { groq, MODEL } = require("./client");
 const { searchProducts } = require("./tools");
-const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY
-});
 
 const tools = [
     {
         type: "function",
         function: {
             name: "searchProducts",
-            description: "Search Buynest products by category and maximum price.",
+            description: "Search Buynest products by keyword, category and maximum price.",
             parameters: {
                 type: "object",
                 properties: {
+                    keyword: {
+                        type: "string",
+                        description: "A word to look for in the product name or description, such as laptop"
+                    },
                     category: {
                         type: "string",
                         description: "The product category to search for"
@@ -27,7 +28,9 @@ const tools = [
         }
     }
 ];
-async function askAI(message) {
+
+async function askAI(message, history = []) {
+    const shown = new Map();
     const messages = [
         {
             role: "system",
@@ -43,6 +46,7 @@ async function askAI(message) {
                         - Do not use your general knowledge to create product results.
 `
         },
+        ...history,
         {
             role: "user",
             content: message
@@ -50,7 +54,7 @@ async function askAI(message) {
     ];
 
     const completion = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: MODEL,
         messages,
         tools,
         tool_choice: "auto"
@@ -59,36 +63,35 @@ async function askAI(message) {
     const response = completion.choices[0].message;
 
     if (response.tool_calls) {
-        const toolCall = response.tool_calls[0];
-
-        const functionName = toolCall.function.name;
-        const argumentsFromAI = JSON.parse(
-            toolCall.function.arguments
-        );
-
-        let toolResult;
-
-        if (functionName === "searchProducts") {
-            toolResult = await searchProducts(argumentsFromAI);
-        }
-
         messages.push(response);
 
-        messages.push({
-            role: "tool",
-            tool_call_id: toolCall.id,
-            content: JSON.stringify(toolResult)
-        });
+        // The model may ask for several searches; every call needs a reply.
+        for (const toolCall of response.tool_calls) {
+            const args = JSON.parse(toolCall.function.arguments || "{}");
+            const result = toolCall.function.name === "searchProducts"
+                ? await searchProducts(args)
+                : [];
+
+            for (const p of result) shown.set(String(p._id), p);
+
+            messages.push({
+                role: "tool",
+                tool_call_id: toolCall.id,
+                content: JSON.stringify(result)
+            });
+        }
 
         const finalResponse = await groq.chat.completions.create({
-            model: "llama-3.3-70b-versatile",
-            messages
+            model: MODEL,
+            messages,
+            tools,
+            tool_choice: "none"
         });
 
-        return finalResponse.choices[0].message.content;
+        return { text: finalResponse.choices[0].message.content, products: [...shown.values()].slice(0, 4) };
     }
 
-    return response.content;
+    return { text: response.content, products: [] };
 }
 
 module.exports = {

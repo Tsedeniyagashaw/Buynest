@@ -16,6 +16,7 @@ function SellerProducts() {
     name: "",
     description: "",
     price: "",
+    stock: "",
     image: "",
     category: "",
   });
@@ -58,6 +59,7 @@ function SellerProducts() {
         name: "",
         description: "",
         price: "",
+        stock: "",
         image: "",
         category: "",
       });
@@ -583,6 +585,18 @@ function ProductModal({
             </FormField>
 
           </div>
+
+          <FormField label="Stock quantity" icon={Package}>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              placeholder="10"
+              value={product.stock ?? ""}
+              onChange={(e) => setProduct({ ...product, stock: e.target.value })}
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+            />
+          </FormField>
 
           <FormField
             label="Image URL"

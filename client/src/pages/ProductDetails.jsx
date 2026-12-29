@@ -2,9 +2,6 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import API from "../services/api"
 import prod from "/public/images.jfif"
-import prod1 from "/public/img1.jfif"
-import prod2 from "/public/img2.jfif"
-import prod3 from "/public/img3.jfif"
 
 function ProductDetails() {
   const { id } = useParams();
@@ -62,6 +59,21 @@ const [reviewLoading, setReviewLoading] = useState(true);
   if (loading) return <h2 className="text-center mt-10">Loading....</h2>;
   if (!product) return <h2 className="text-center mt-10">Product not found!</h2>;
 
+  const handleAddToCart = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return alert("Please login to add items to your cart.");
+
+    try {
+      await API.post("/cart", { productId: product._id, quantity: qty }, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      window.dispatchEvent(new Event("cartUpdated"));
+      alert("Added to Cart");
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not add to cart");
+    }
+  };
+
   return (
     <>
     <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-10 p-6">
@@ -104,7 +116,7 @@ const [reviewLoading, setReviewLoading] = useState(true);
             <span className="px-4">{qty}</span>
 
             <button
-              onClick={() => setQty((prev) => prev + 1)}
+              onClick={() => setQty((prev) => Math.min(product.stock ?? prev + 1, prev + 1))}
               className="px-3 py-1 bg-violet-100 hover:bg-violet-200"
             >
               +
@@ -119,16 +131,7 @@ const [reviewLoading, setReviewLoading] = useState(true);
 
         <h1 className='mt-5 font-bold text-xl'>Product Overview</h1>
   <div className="bg-gray-50 px-4 pb-2 rounded-lg">
-        {/* <p className="text-gray-600 leading-relaxed">
-          {product.description}
-        </p> */}
-
-      
-          {/* <h3 className="font-semibold text-gray-700">Highlights</h3> */}
-          <p className="text-sm text-gray-600 p-4">
-           The current generation of the MacBook combines elegant design, powerful performance, and exceptional portability, making it one of the most popular laptops for students, professionals, and creators. Powered by Apple's advanced M-series chips, it delivers fast processing speeds, excellent energy efficiency, and long battery life while remaining thin and lightweight. Its high-resolution Liquid Retina display offers vibrant colors and sharp details, making it ideal for productivity, creative work, and entertainment. With features such as a comfortable Magic Keyboard, large precision trackpad, high-quality webcam, and seamless integration with the Apple ecosystem, the latest MacBook provides a premium user experience that balances performance, reliability, and modern aesthetics.
-
-          </p>
+        <p className="text-sm text-gray-600 p-4 whitespace-pre-line">{product.description}</p>
         </div>
 </div>
         <div className="text-sm text-gray-500 space-y-1">
@@ -142,7 +145,8 @@ const [reviewLoading, setReviewLoading] = useState(true);
           </p>
         </div>
 
-        <button className="w-1/2 mt-3 bg-violet-600 text-white py-3 rounded-lg font-semibold hover:bg-violet-700 transition">
+        <p className="text-sm text-gray-500">{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>
+        <button onClick={handleAddToCart} disabled={product.stock === 0} className="w-1/2 mt-3 bg-violet-600 text-white py-3 rounded-lg font-semibold hover:bg-violet-700 transition">
           Add to Cart
         </button>
      
@@ -155,28 +159,10 @@ const [reviewLoading, setReviewLoading] = useState(true);
       </div>
       <div className="flex flex-col lg:flex-row gap-5 flex-1">
 
-  <div className="order-2 flex lg:flex-col gap-3 justify-center">
-    {[prod1, prod2, prod3].map((img, i) => (
-      <div
-        key={i}
-        className="group w-20 h-20 md:w-24 md:h-24 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-purple-600 transition-all duration-300 cursor-pointer bg-white shadow-sm hover:shadow-lg"
-      >
-        <img
-          src={img}
-          alt={`Thumbnail ${i + 1}`}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-        />
-      </div>
-    ))}
-  </div>
-
   <div className="order-1  flex-1">
     <div className="relative h-[400px]  rounded-2xl bg-gray-50 border border-gray-200 shadow-lg overflow-hidden flex items-center justify-center">
 
-      <span className="absolute top-3 left-3 bg-purple-600 text-white text-xs px-3 py-1 rounded-full font-medium shadow">
-        Featured
-      </span>
-      <img src={prod} alt="Main Product" className="w-full h-full object-contain  transition-transform duration-500 hover:scale-110" />
+      <img src={product.image || prod} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }} alt={product.name} className="w-full h-full object-contain  transition-transform duration-500 hover:scale-110" />
     </div>
   </div>
 </div>
