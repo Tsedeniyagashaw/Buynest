@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiMail, FiMapPin, FiPhone, FiSend, FiCheck, FiClock, FiGlobe, } from "react-icons/fi";
+import { FiMail, FiMapPin, FiPhone, FiSend, FiCheck, FiClock, } from "react-icons/fi";
 import API from "../services/api";
 
 function ContactUs() {
@@ -267,20 +267,27 @@ function ContactUs() {
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="relative flex h-[300px] items-center justify-center bg-gray-100 md:h-[400px]">
-            <div className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
-                <FiGlobe className="h-7 w-7 text-gray-700" />
-              </div>
-
-              <p className="font-semibold text-gray-900">
-                Google Maps Integration
-              </p>
-
-              <p className="mt-1 text-sm text-gray-500">
-                Bole, Addis Ababa, Ethiopia
-              </p>
+          <iframe
+            title="Map showing Bole, Addis Ababa"
+            src="https://www.google.com/maps?q=Bole,+Addis+Ababa,+Ethiopia&z=14&output=embed"
+            className="block h-[300px] w-full border-0 md:h-[400px]"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+          <div className="flex flex-col gap-3 border-t border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold text-gray-900">BuyNest</p>
+              <p className="text-sm text-gray-500">Bole, Addis Ababa, Ethiopia</p>
             </div>
+            <a
+              href="https://www.google.com/maps/dir/?api=1&destination=Bole%2C+Addis+Ababa%2C+Ethiopia"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl bg-gray-900 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-gray-800"
+            >
+              Get directions
+            </a>
           </div>
         </div>
       </div>
