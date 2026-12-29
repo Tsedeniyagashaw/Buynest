@@ -158,7 +158,7 @@ function ProductCard({ product }) {
 
         <button
           onClick={() => handleAddToCart(product._id)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-sm bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
         >
           <FiShoppingCart size={18} />
           Add to Cart

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import prod from "/public/macbook-air-m1-838.jpg";
 
 function Cart() {
@@ -97,204 +97,46 @@ function Cart() {
     fetchCart();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-gray-900" />
-
-        <div className="text-center">
-          <p className="text-sm font-semibold text-gray-900">
-            Loading your cart
-          </p>
-          <p className="mt-1 text-xs text-gray-500">
-            Please wait a moment...
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <p className="p-10 text-center text-gray-500">Loading your cart…</p>;
 
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-gray-50 px-4">
-        <div className="text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-            <span className="text-2xl">🛒</span>
-          </div>
-
-          <h2 className="text-2xl font-bold text-gray-900">
-            Your Cart is Empty
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Looks like you haven't added anything to your cart yet.
-          </p>
-        </div>
+      <div className="px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold text-gray-900">Your cart is empty</h1>
+        <Link to="/product" className="mt-4 inline-block underline">Browse products</Link>
       </div>
     );
   }
 
-  const total = cart.items.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0,
-  );
+  const total = cart.items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+  const step = "h-8 w-8 rounded-lg border border-gray-300";
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <p className="text-sm font-medium uppercase tracking-wider text-gray-500">
-            Your items
-          </p>
-
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-gray-900">
-            Shopping Cart
-          </h1>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Review your items before placing your order.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-8 lg:flex-row">
-          {/* Cart Items */}
-          <div className="flex-1 space-y-4">
-            {cart.items.map((item) => (
-              <div
-                key={item.product._id}
-                className="flex gap-4 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-gray-300 hover:shadow-sm sm:gap-5 sm:p-5"
-              >
-                {/* Product Image */}
-                <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:h-32 sm:w-32">
-                  <img
-                    src={item.product.image || prod}
-                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }}
-                    alt={item.product.name}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-
-                {/* Product Info */}
-                <div className="flex min-w-0 flex-1 flex-col justify-between">
-                  <div>
-                    <h2 className="truncate text-lg font-semibold text-gray-900 sm:text-xl">
-                      {item.product.name}
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-500">
-                      Premium Quality Product
-                    </p>
-
-                    <p className="mt-2 text-lg font-bold text-gray-900">
-                      ${item.product.price}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-                    {/* Quantity */}
-                    <div className="flex items-center overflow-hidden rounded-lg border border-gray-300">
-                      <button
-                        className="flex h-9 w-9 items-center justify-center text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
-                        onClick={() =>
-                          updateQty(
-                            item.product._id,
-                            item.quantity - 1,
-                          )
-                        }
-                      >
-                        −
-                      </button>
-
-                      <span className="flex h-9 min-w-10 items-center justify-center border-x border-gray-300 px-3 text-sm font-semibold text-gray-900">
-                        {item.quantity}
-                      </span>
-
-                      <button
-                        className="flex h-9 w-9 items-center justify-center text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
-                        onClick={() =>
-                          updateQty(
-                            item.product._id,
-                            item.quantity + 1,
-                          )
-                        }
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    {/* Item Total */}
-                    <div className="text-base font-semibold text-gray-900">
-                      ${(item.product.price * item.quantity).toFixed(2)}
-                    </div>
-
-                    {/* Remove */}
-                    <button
-                      onClick={() => removeItem(item.product._id)}
-                      className="text-sm font-medium text-red-500 transition hover:text-red-700"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <h1 className="mb-4 text-2xl font-bold text-gray-900">Cart</h1>
+      <ul className="divide-y divide-gray-200 border-y border-gray-200">
+        {cart.items.map(({ product, quantity }) => (
+          <li key={product._id} className="flex gap-4 py-4">
+            <img src={product.image || prod} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }} className="h-20 w-20 rounded-lg bg-gray-100 object-contain" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-gray-900">{product.name}</p>
+              <p className="text-sm text-gray-500">${product.price} each</p>
+              <div className="mt-2 flex items-center gap-3">
+                <button aria-label="Decrease quantity" className={step} onClick={() => updateQty(product._id, quantity - 1)}>−</button>
+                <span>{quantity}</span>
+                <button aria-label="Increase quantity" className={step} onClick={() => updateQty(product._id, quantity + 1)}>+</button>
+                <button className="text-sm text-red-600" onClick={() => removeItem(product._id)}>Remove</button>
               </div>
-            ))}
-          </div>
-
-          {/* Order Summary */}
-          <div className="lg:w-80 xl:w-96">
-            <div className="sticky top-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-bold text-gray-900">
-                Order Summary
-              </h2>
-
-              <div className="mt-6 space-y-4">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Items</span>
-                  <span className="font-medium text-gray-900">
-                    {cart.items.length}
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Subtotal</span>
-                  <span className="font-medium text-gray-900">
-                    ${total.toFixed(2)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Shipping</span>
-                  <span className="font-semibold text-gray-900">FREE</span>
-                </div>
-              </div>
-
-              <div className="my-6 border-t border-gray-200" />
-
-              <div className="flex items-center justify-between">
-                <span className="text-lg font-semibold text-gray-900">
-                  Total
-                </span>
-
-                <span className="text-2xl font-bold text-gray-900">
-                  ${total.toFixed(2)}
-                </span>
-              </div>
-
-              <button
-                onClick={handleCheckout}
-                className="mt-7 w-full rounded-xl bg-gray-900 py-3.5 font-semibold text-white transition hover:bg-gray-800 active:scale-[0.99]"
-              >
-                Proceed to Checkout
-              </button>
-
-              <p className="mt-4 text-center text-xs text-gray-400">
-                Secure checkout • Free shipping
-              </p>
             </div>
-          </div>
-        </div>
-      </div>
+            <p className="font-semibold">${(product.price * quantity).toFixed(2)}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 flex justify-between text-lg font-bold">
+        <span>Total</span><span>${total.toFixed(2)}</span>
+      </p>
+      <button onClick={handleCheckout} className="mt-4 w-full rounded-xl bg-gray-900 py-3 font-medium text-white">Place order</button>
+      <p className="mt-2 text-center text-xs text-gray-500">You pay on the Orders page. This is a demo payment.</p>
     </div>
   );
 }

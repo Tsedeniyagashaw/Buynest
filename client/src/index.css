@@ -6,3 +6,16 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+
+/* Dark theme */
+html.dark, html.dark body { background: #111; color: #eee; color-scheme: dark; }
+html.dark .bg-white { background-color: #181818; }
+html.dark .bg-gray-50, html.dark .bg-gray-100 { background-color: #222; }
+html.dark .text-gray-900, html.dark .text-gray-800, html.dark .text-gray-700 { color: #eee; }
+html.dark .text-gray-600, html.dark .text-gray-500 { color: #aaa; }
+html.dark .border-gray-100, html.dark .border-gray-200, html.dark .border-gray-300 { border-color: #333; }
+html.dark .border-gray-900 { border-color: #eee; }
+html.dark .hover\:text-gray-900:hover, html.dark .hover\:text-black:hover { color: #fff; }
+html.dark .hover\:bg-gray-50:hover, html.dark .hover\:bg-gray-100:hover { background-color: #2a2a2a; }
+html.dark img[alt="BuyNest"] { filter: invert(1); }

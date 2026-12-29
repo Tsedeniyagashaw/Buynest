@@ -22,7 +22,7 @@ function Navbar({ menuOpen, setMenuOpen }) {
     const isActive = location.pathname === path;
     return `
       relative flex items-center h-full transition-all duration-300 
-      ${isActive ? 'text-white' : 'text-white/70 hover:text-white'}
+      ${isActive ? 'text-gray-600' : 'text-gray-600 hover:text-gray-900'}
       after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-white 
       after:transition-all after:duration-300 
       ${isActive ? 'after:w-full' : 'after:w-0 hover:after:w-full'}
@@ -51,13 +51,8 @@ const navItems = [
 
   return (
     <>
-      <nav className={`
-        hidden md:flex bg-gray-800 text-white  
-        items-center justify-between h-16 px-6 lg:px-13  shadow-lg
-        transition-all duration-300
-        ${scrolled ? 'shadow-2xl backdrop-blur-md bg-opacity-95' : ''}
-      `}>
-        <div className="flex gap-1 items-center h-full">
+      <nav className="hidden md:block items-center justify-center h-12 px-6 lg:px-13 bg-white border-b border-gray-200">
+        <div className="flex gap-1 items-center justify-center h-full">
           {navItems.map((item) => (
             <Link 
               key={item.path}
@@ -82,19 +77,20 @@ const navItems = [
             </>
           ) : (
             <>
-              <Link to="/about" className={linkClass('/about')}>
+              {/* <Link to="/about" className={linkClass('/about')}>
                 <FiInfo className="w-4 h-4 mr-2" />
                 About
               </Link>
               <Link to="/contact" className={linkClass('/contact')}>
                 <FiPhone className="w-4 h-4 mr-2" />
                 Contact
-              </Link>
+              </Link> */}
             </>
-          )}
+          )
+          }
         </div>
 
-        {token && (
+        {/* {token && (
    
             <button 
               onClick={logout} 
@@ -104,7 +100,7 @@ const navItems = [
               Logout
             </button>
       
-        )}
+        )} */}
       </nav>
 
       <div className={`
