@@ -600,7 +600,7 @@ function ProductModal({
               placeholder="10"
               value={product.stock ?? ""}
               onChange={(e) => setProduct({ ...product, stock: e.target.value })}
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+              className="form-input"
             />
           </FormField>
 
