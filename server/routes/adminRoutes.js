@@ -6,6 +6,7 @@ const { authorizeRoles } = require("../middleware/roleMiddleware");
 const { getAllUsers,getPendingSellers, approveSeller, getAllOrders, getAllProducts, getAdminStats,
  deleteProductAdmin, getAdminProfile, getAllSellers, toggleUserBlock, toggleProductStatus } = require("../controllers/adminController");
 
+const { adminReport } = require("../controllers/reportController");
 const { register } = require("../controllers/authController")
 
 router.get("/users", protect, authorizeRoles("admin"), getAllUsers);
@@ -20,5 +21,7 @@ router.get("/profile", protect, authorizeRoles("admin"), getAdminProfile);
 router.post("/create-admin",protect,authorizeRoles("admin"),register);
 router.put("/users/:id/block", protect,authorizeRoles("admin"),toggleUserBlock);
 router.put("/products/:id/status", protect, authorizeRoles("admin"),toggleProductStatus);
+
+router.get("/report", protect, authorizeRoles("admin"), adminReport);
 
 module.exports = router;

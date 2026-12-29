@@ -43,7 +43,12 @@ function SellerProducts() {
     fetchProducts();
   }, []);
 
+  const showError = (err) => alert(err.response?.data?.message || "Something went wrong");
+  const missing = (p) => ["name", "description", "price", "category", "image"].some((f) => !String(p[f] ?? "").trim());
+  const fillAll = "Fill in the name, description, price, category and image URL.";
+
   const handleCreateProduct = async () => {
+    if (missing(newProduct)) return alert(fillAll);
     try {
       const token = localStorage.getItem("token");
 
@@ -66,11 +71,12 @@ function SellerProducts() {
 
       setShowModal(false);
     } catch (err) {
-      console.log(err.response?.data);
+      showError(err);
     }
   };
 
   const handleUpdateProduct = async () => {
+    if (missing(editingProduct)) return alert(fillAll);
     try {
       const token = localStorage.getItem("token");
 
@@ -89,7 +95,7 @@ function SellerProducts() {
 
       setEditingProduct(null);
     } catch (err) {
-      console.log("UPDATE PRODUCT ERROR:", err);
+      showError(err);
     }
   };
 
@@ -106,7 +112,7 @@ function SellerProducts() {
       setProducts((prev) => prev.filter((p) => p._id !== id));
       setDeleteId(null);
     } catch (err) {
-      console.log(err.response?.data);
+      showError(err);
     }
   };
 

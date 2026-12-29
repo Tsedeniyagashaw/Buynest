@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, ShoppingBag, Package, Store, MessageSquare, ChevronDown, ShieldCheck, } from "lucide-react";
+import { LayoutDashboard, Users, ShoppingBag, Package, Store, MessageSquare, FileText, ChevronDown, ShieldCheck, } from "lucide-react";
 import { useState } from "react";
 
 function Sidebar() {
@@ -21,6 +21,11 @@ function Sidebar() {
       end: true,
       icon: LayoutDashboard,
       label: "Dashboard",
+    },
+    {
+      to: "/admin/reports",
+      icon: FileText,
+      label: "Reports",
     },
     {
       to: "/admin/users",

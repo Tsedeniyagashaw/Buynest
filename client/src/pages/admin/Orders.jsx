@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
 
+const STATUS_STYLES = {
+  pending: "bg-yellow-50 text-yellow-700 border-yellow-100",
+  paid: "bg-blue-50 text-blue-700 border-blue-100",
+  shipped: "bg-gray-100 text-gray-700 border-gray-200",
+  delivered: "bg-green-50 text-green-700 border-green-100",
+};
+
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -182,7 +189,7 @@ function AdminOrders() {
                           >
                             <p className="text-gray-700 truncate">
                               <span className="font-medium text-gray-900">
-                                {item.product?.name || "Unknown product"}
+                                {item.name || item.product?.name || "Unknown product"}
                               </span>
                             </p>
 
@@ -205,14 +212,12 @@ function AdminOrders() {
 
                       <span
                         className={` inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border
-                          ${ order.status === "Delivered" ? "bg-green-50 text-green-700 border-green-100" : order.status === "Pending" ? "bg-yellow-50 text-yellow-700 border-yellow-100" : order.status === "Processing" ? "bg-blue-50 text-blue-700 border-blue-100" : "bg-red-50 text-red-600 border-red-100" }
+                          ${STATUS_STYLES[order.status] || "bg-red-50 text-red-600 border-red-100"}
                         `}
                       >
-                        <span
-                          className={` w-1.5 h-1.5 rounded-full ${ order.status === "Delivered" ? "bg-green-500" : order.status === "Pending" ? "bg-yellow-500" : order.status === "Processing" ? "bg-blue-500" : "bg-red-500" } `}
-                        />
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
 
-                        {order.status}
+                        <span className="capitalize">{order.status}</span>
                       </span>
 
                     </td>

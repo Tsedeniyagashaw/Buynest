@@ -29,6 +29,7 @@ import ContactUs from "./pages/ContactUs"
 import AdminFeedback from "./pages/admin/AdminFeedback"
 import Wishlist from "./pages/Wishlist"
 import ProtectedRoute from "./pages/ProtectedRoute"
+import Reports from "./pages/Reports"
 
 
 function App() {
@@ -61,14 +62,15 @@ function App() {
     {/* <Route path="seller-orders" element={<SellerOrders />} /> */}
     <Route path="products/:id" element={<ProductDetails />} />
     <Route 
- path="/auth/change-password"
- element={<ChangePassword />}
+ path="/change-password"
+ element={<ProtectedRoute><ChangePassword /></ProtectedRoute>}
 />
   </Route>
 
-     <Route path="/admin"  element={<AdminLayout />}>
+     <Route path="/admin"  element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminHome />} />
         <Route path="users" element={<Users />} />
+        <Route path="reports" element={<Reports key="admin" role="admin" />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="products" element={<AdminProducts />} />
         <Route path="sellers" element={<Sellers />} />
@@ -81,11 +83,12 @@ function App() {
 
       </Route>
 
-      <Route path="/seller" element={<SellerLayout />}>
+      <Route path="/seller" element={<ProtectedRoute role="seller"><SellerLayout /></ProtectedRoute>}>
     <Route index element={<SellerDashboard />} />
     <Route path="products" element={<SellerProducts />} />
     <Route path="orders" element={<SellerOrders />} />
     <Route path="analytics" element={<SellerAnalytics />} />
+    <Route path="reports" element={<Reports key="seller" role="seller" />} />
     <Route path="profile" element={<Profile />} />
      <Route 
  path="change-password"

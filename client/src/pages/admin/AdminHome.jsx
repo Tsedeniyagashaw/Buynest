@@ -196,11 +196,11 @@ function AdminHome() {
 
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-gray-900">
-              Website Visits
+              Platform Totals
             </h2>
 
             <p className="text-sm text-gray-500 mt-1">
-              Overview of activity across the platform
+              Number of users, products, orders and sellers
             </p>
           </div>
 
@@ -224,11 +224,11 @@ function AdminHome() {
 
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-gray-900">
-              Current Visits
+              Breakdown
             </h2>
 
             <p className="text-sm text-gray-500 mt-1">
-              Distribution across platform sections
+              How the totals compare
             </p>
           </div>
 

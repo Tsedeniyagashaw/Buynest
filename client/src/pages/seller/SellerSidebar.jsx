@@ -1,14 +1,15 @@
-import { Link, NavLink } from "react-router-dom";
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, Settings, LogOut, ChevronDown, Store, User, Bell } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { AuthContext } from "../../context/AuthContext";
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, FileText, LogOut, ChevronDown, Store } from "lucide-react";
+import { useState, useEffect, useContext } from "react";
 import API from "../../services/api";
 
 function SellerSidebar() {
   const [isExpanded, setIsExpanded] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [user, setUser] = useState(null);
-  const [notifications, setNotifications] = useState([]);
-  const [showNotifications, setShowNotifications] = useState(false);
+  const { logout } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -25,46 +26,11 @@ function SellerSidebar() {
       }
     };
 
-    const fetchNotifications = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const res = await API.get("/notifications", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        setNotifications(res.data);
-      } catch (err) {
-        console.log(err.response?.data);
-      }
-    };
-
     fetchUser();
-    fetchNotifications();
-
-    const interval = setInterval(fetchNotifications, 10000);
-    return () => clearInterval(interval);
   }, []);
-
-  const markAsRead = async (notification) => {
-    if (notification.isRead) return;
-    try {
-      const token = localStorage.getItem("token");
-      await API.put(`/notifications/${notification._id}/read`, {}, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setNotifications((prev) =>
-        prev.map((n) => (n._id === notification._id ? { ...n, isRead: true } : n)),
-      );
-    } catch (err) {
-      console.log(err.response?.data);
-    }
-  };
 
   const getInitials = (first, last) =>
     `${first?.[0] || ""}${last?.[0] || ""}`.toUpperCase();
-
-  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   const linkClass = ({ isActive }) =>
     isActive
@@ -81,6 +47,7 @@ function SellerSidebar() {
     { to: "/seller/products", icon: Package, label: "Products" },
     { to: "/seller/orders", icon: ShoppingBag, label: "Orders" },
     { to: "/seller/analytics", icon: BarChart3, label: "Analytics" },
+    { to: "/seller/reports", icon: FileText, label: "Reports" },
   ];
 
   return (
@@ -141,15 +108,7 @@ function SellerSidebar() {
 
         <div className="space-y-1">
           <button
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all duration-200 group"
-            title={!isExpanded ? 'Settings' : ''}
-          >
-            <Settings className="w-5 h-5 text-gray-400 group-hover:text-gray-600 transition-colors" />
-            {isExpanded && (
-              <span className="font-medium text-sm">Settings</span>
-            )}
-          </button>
-          <button
+            onClick={() => { logout(); navigate("/login"); }}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 hover:text-red-700 transition-all duration-200 group"
             title={!isExpanded ? 'Logout' : ''}
           >
@@ -188,102 +147,13 @@ function SellerSidebar() {
         {/* Profile dropdown menu */}
         {isExpanded && showProfileMenu && (
           <div className="mt-2 py-1 bg-gray-50 rounded-xl border border-gray-100 shadow-sm">
-             <Link
-            to="/profile" >
-            <button className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors text-left rounded-t-xl">
+             <Link to="/seller/profile" className="block w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors text-left rounded-xl">
               My Profile
-            </button></Link>
-            <button className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors text-left">
-              Store Settings
-            </button>
-            <button className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors text-left rounded-b-xl">
-              Help & Support
-            </button>
+            </Link>
           </div>
         )}
       </div>
 
-      {/* Notification Bell */}
-      {isExpanded && (
-        <div className="absolute top-4 right-4">
-          <button 
-            className="relative p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-            onClick={() => setShowNotifications(!showNotifications)}
-          >
-            <Bell className="w-5 h-5 text-gray-400" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-gradient-to-r from-red-500 to-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 animate-pulse shadow-lg shadow-red-500/25">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </button>
-
-          {/* Notifications Dropdown */}
-          {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
-                <div>
-                  <h2 className="font-bold text-gray-900 text-sm">
-                    Notifications
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
-                  </p>
-                </div>
-                {unreadCount > 0 && (
-                  <button className="text-xs text-gray-900 hover:text-gray-700 font-medium px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                    Mark all read
-                  </button>
-                )}
-              </div>
-
-              <div className="max-h-64 overflow-y-auto">
-                {notifications.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-8 px-4">
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-2">
-                      <Bell className="w-6 h-6 text-gray-400" />
-                    </div>
-                    <p className="text-gray-500 text-sm font-medium">
-                      No notifications
-                    </p>
-                  </div>
-                ) : (
-                  notifications.slice(0, 5).map((notification) => (
-                    <div
-                      key={notification._id}
-                      onClick={() => markAsRead(notification)}
-                      className={`
-                        px-4 py-3 border-b border-gray-50 cursor-pointer 
-                        transition-colors hover:bg-gray-50
-                        ${!notification.isRead ? 'bg-gray-100/70 border-l-4 border-l-gray-900' : ''}
-                      `}
-                    >
-                      <div className="flex items-start gap-2">
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-sm ${!notification.isRead ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
-                            {notification.message}
-                          </p>
-                          <p className="text-xs text-gray-400 mt-1">
-                            {new Date(notification.createdAt).toLocaleString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </p>
-                        </div>
-                        {!notification.isRead && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-gray-900 flex-shrink-0 mt-1.5" />
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

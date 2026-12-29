@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import FeedbackModal from "./FeedbackModal";
-import { FiUser, FiLock,FiSettings,FiLogOut,FiChevronDown,FiShield,FiShoppingBag,FiHeart,FiGrid,FiMessageSquare,} from "react-icons/fi";
+import { FiUser, FiLock,FiLogOut,FiChevronDown,FiShield,FiShoppingBag,FiHeart,FiGrid,FiMessageSquare,} from "react-icons/fi";
 
 function UserMenu({ user }) {
   const [showFeedback, setShowFeedback] = useState(false);
@@ -105,14 +105,12 @@ function UserMenu({ user }) {
                 <span>My Profile</span>
               </Link>
 
-              <Link
-                to="/dashboard"
-                className="flex items-center gap-3 px-4 sm:px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors duration-150"
-                onClick={() => setOpen(false)}
-              >
-                <FiGrid className="w-4 h-4 flex-shrink-0" />
-                <span>Dashboard</span>
-              </Link>
+              {basePath && (
+                <Link to={basePath} className="flex items-center gap-3 px-4 sm:px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors duration-150" onClick={() => setOpen(false)}>
+                  <FiGrid className="w-4 h-4 flex-shrink-0" />
+                  <span>Dashboard</span>
+                </Link>
+              )}
 
               <Link
                 to="/orders"
@@ -141,14 +139,6 @@ function UserMenu({ user }) {
                 <span>Change Password</span>
               </Link>
 
-              <Link
-                to="/settings"
-                className="flex items-center gap-3 px-4 sm:px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors duration-150"
-                onClick={() => setOpen(false)}
-              >
-                <FiSettings className="w-4 h-4 flex-shrink-0" />
-                <span>Settings</span>
-              </Link>
 
               <button
                 onClick={() => {

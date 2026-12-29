@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
+import { useSearch } from "../../context/SearchContext";
 
 function Sellers() {
   const [sellers, setSellers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { search } = useSearch();
+  const shown = sellers.filter((s) =>
+    `${s.firstName || ""} ${s.lastName || ""} ${s.email || ""}`.toLowerCase().includes(search.toLowerCase()));
 
   useEffect(() => {
     const fetchSellers = async () => {
@@ -138,7 +142,7 @@ function Sellers() {
 
               <tbody className="divide-y divide-gray-100">
 
-                {sellers.map((seller) => (
+                {shown.map((seller) => (
                   <tr key={seller._id} className=" text-sm hover:bg-gray-50 transition-colors duration-150 " >
 
                     <td className="px-6 py-5">

@@ -33,6 +33,22 @@ function SellerTopbar() {
     }, []);
 
   useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const { data } = await API.get("/notifications", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+        setNotifications(data);
+      } catch (error) {
+        console.log(error.response?.data);
+      }
+    };
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 15000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
         setShowNotifications(false);
@@ -74,7 +90,7 @@ function SellerTopbar() {
     try {
       const token = localStorage.getItem("token");
       await API.put(
-        "/notifications/read-all",
+        "/notifications/mark-all-read",
         {},
         {
           headers: {

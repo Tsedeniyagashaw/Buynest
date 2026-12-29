@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import API from "../../services/api";
+import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, } from "recharts";
 import { Package, ShoppingBag, Banknote, Clock, TrendingUp, Users, Eye, } from "lucide-react";
 
@@ -215,6 +216,8 @@ function SellerDashboard() {
                                 total={stats.orders}
                             />
 
+                            <StatusItem label="Paid, to ship" value={stats.orderStatus.paid} color="bg-blue-500" total={stats.orders} />
+
                             <StatusItem
                                 label="Shipped"
                                 value={stats.orderStatus.shipped}
@@ -329,9 +332,7 @@ function SellerDashboard() {
 
                                                 <td className="px-6 py-4">
                                                     <p className="text-sm text-gray-600 max-w-[180px] truncate">
-                                                        {order.orderItems[0]
-                                                            ?.product?.name ||
-                                                            "N/A"}
+                                                        {order.orderItems[0]?.name || "N/A"}
 
                                                         {order.orderItems.length >
                                                             1 && (
@@ -415,13 +416,9 @@ function SellerDashboard() {
                                             </p>
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-                                            title="View product"
-                                        >
+                                        <Link to={`/products/${product._id}`} className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors" title="View product">
                                             <Eye className="w-4 h-4" />
-                                        </button>
+                                        </Link>
 
                                     </div>
                                 ))}
@@ -570,6 +567,7 @@ function StatusItem({ label, value, color, total }) {
 function OrderStatus({ status }) {
     const styles = {
         pending: "bg-amber-50 text-amber-700",
+        paid: "bg-blue-50 text-blue-700",
         shipped: "bg-gray-100 text-gray-700",
         delivered: "bg-emerald-50 text-emerald-700",
     };

@@ -202,15 +202,15 @@ function SellerAnalytics() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm text-gray-500">
-                  Order Statuses
+                  Delivered Orders
                 </p>
 
                 <p className="mt-2 text-2xl font-semibold text-gray-900">
-                  {Object.keys(data.statusCount || {}).length}
+                  {data.statusCount?.delivered || 0}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
-                  Active order statuses
+                  Received by buyers
                 </p>
               </div>
 

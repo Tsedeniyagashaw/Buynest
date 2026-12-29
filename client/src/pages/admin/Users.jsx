@@ -8,7 +8,7 @@ function Users() {
   const { search } = useSearch();
 
   const filteredUsers = users.filter((user) =>
-    `${user.firstName || ""} ${user.lastName || ""}`
+    `${user.firstName || ""} ${user.lastName || ""} ${user.email || ""}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -105,14 +105,6 @@ function Users() {
             Manage users, roles, approval status, and account access.
           </p>
         </div>
-
-        <button className=" inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 shadow-sm transition-colors duration-200 " >
-          <span className="text-lg leading-none">
-            +
-          </span>
-
-          Add User
-        </button>
       </div>
 
       <div className="flex items-center justify-between mb-4">

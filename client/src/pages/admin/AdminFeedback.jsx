@@ -7,9 +7,22 @@ function AdminFeedback() {
   const [loading, setLoading] = useState(true);
 
   const { search } = useSearch();
+  const [selected, setSelected] = useState(null);
+
+  const setStatus = async (status) => {
+    try {
+      const { data } = await API.put(`/feedback/${selected._id}`, { status }, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      setFeedbacks((prev) => prev.map((f) => (f._id === selected._id ? { ...f, status: data.feedback.status } : f)));
+      setSelected(null);
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not update the feedback");
+    }
+  };
 
   const filteredFeedback = feedbacks.filter((feedback) =>
-    `${feedback.user?.firstName || ""} ${feedback.user?.lastName || ""}`.toLowerCase().includes(search.toLowerCase()),
+    `${feedback.user?.firstName || ""} ${feedback.user?.lastName || ""} ${feedback.subject || ""}`.toLowerCase().includes(search.toLowerCase()),
   );
 
   useEffect(() => {
@@ -193,7 +206,7 @@ function AdminFeedback() {
                     </td>
 
                     <td className="px-6 py-5 text-right">
-                      <button className=" inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium text-gray-900 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-colors " >
+                      <button onClick={() => setSelected(feedback)} className=" inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium text-gray-900 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-colors " >
                         View
                       </button>
                     </td>
@@ -204,6 +217,21 @@ function AdminFeedback() {
           </div>
         )}
       </div>
+
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/40 p-4" onClick={() => setSelected(null)}>
+          <div role="dialog" aria-label="Feedback details" className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <p className="text-xs text-gray-500">{selected.type} from {selected.user?.firstName} {selected.user?.lastName} ({selected.user?.email})</p>
+            <h2 className="mt-1 text-lg font-semibold text-gray-900">{selected.subject}</h2>
+            <p className="mt-3 max-h-60 overflow-y-auto whitespace-pre-wrap text-sm text-gray-700">{selected.message}</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button onClick={() => setSelected(null)} className="rounded-lg border border-gray-200 px-4 py-2 text-sm">Close</button>
+              {selected.status === "new" && <button onClick={() => setStatus("reviewed")} className="rounded-lg border border-gray-200 px-4 py-2 text-sm">Mark reviewed</button>}
+              {selected.status !== "resolved" && <button onClick={() => setStatus("resolved")} className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white">Mark resolved</button>}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

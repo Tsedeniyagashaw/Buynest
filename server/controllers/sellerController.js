@@ -58,32 +58,17 @@ const getSellerStats = async (req, res) => {
       })
       .limit(5);
 
-    const monthlySales = [
-      {
-        month: "Jan",
-        sales: 0,
-      },
-      {
-        month: "Feb",
-        sales: 0,
-      },
-      {
-        month: "Mar",
-        sales: 0,
-      },
-      {
-        month: "Apr",
-        sales: 0,
-      },
-      {
-        month: "May",
-        sales: 0,
-      },
-      {
-        month: "Jun",
-        sales: 0,
-      },
-    ];
+    // Revenue from paid orders in each of the last six months.
+    const now = new Date();
+    const monthlySales = [5, 4, 3, 2, 1, 0].map((ago) => {
+      const start = new Date(now.getFullYear(), now.getMonth() - ago, 1);
+      const end = new Date(now.getFullYear(), now.getMonth() - ago + 1, 1);
+      const sales = sellerOrders
+        .filter((o) => ["paid", "shipped", "delivered"].includes(o.status))
+        .filter((o) => (o.paidAt || o.createdAt) >= start && (o.paidAt || o.createdAt) < end)
+        .reduce((sum, o) => sum + o.totalPrice, 0);
+      return { month: start.toLocaleString("en-US", { month: "short" }), sales: Math.round(sales * 100) / 100 };
+    });
 
     res.json({
       products,
@@ -100,6 +85,7 @@ const getSellerStats = async (req, res) => {
 
       orderStatus: {
         pending: pendingOrders,
+        paid: sellerOrders.filter((order) => order.status === "paid").length,
         shipped: shippedOrders,
         delivered: deliveredOrders,
       },

@@ -8,7 +8,7 @@ function SellerOrders() {
   const [loading, setLoading] = useState(true);
   const [sortBy, setSortBy] = useState("newest");
 
-  const { search } = useSearch();
+  const { search, setSearch } = useSearch();
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -52,7 +52,7 @@ function SellerOrders() {
         )
       );
     } catch (err) {
-      console.log(err.response?.data);
+      alert(err.response?.data?.message || "Could not update the order");
     }
   };
 
@@ -200,7 +200,7 @@ function SellerOrders() {
                 type="text"
                 placeholder="Search by customer, product, or status..."
                 value={search}
-                readOnly
+                onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100"
               />
             </div>
@@ -283,8 +283,6 @@ function SellerOrders() {
                             Mark as shipped
                           </button>
                         )}
-
-                          <ArrowUpDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
                         </div>
                       </div>
                     </div>

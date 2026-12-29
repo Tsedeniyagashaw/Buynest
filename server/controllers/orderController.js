@@ -241,13 +241,12 @@ const getSellerAnalytics = async (req, res) => {
     let productMap = {};
 
     orders.forEach((order) => {
+      if (order.status in statusCount) statusCount[order.status]++;
       order.orderItems.forEach((item) => {
         if (item.seller.toString() === sellerId) {
           if (["paid", "shipped", "delivered"].includes(order.status)) {
             totalRevenue += item.price * item.quantity;
           }
-
-          statusCount[order.status]++;
 
           const name = item.name;
 

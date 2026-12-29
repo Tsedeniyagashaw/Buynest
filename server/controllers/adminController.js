@@ -76,7 +76,7 @@ const approveSeller = async (req, res) => {
 const getAllOrders =async (req, res) => {
     try{
         const orders = await Order.find()
-        .populate("user", "firstName email")
+        .populate("user", "firstName lastName email")
         .populate("orderItems.product", "name");
         res.json(orders);
     }
