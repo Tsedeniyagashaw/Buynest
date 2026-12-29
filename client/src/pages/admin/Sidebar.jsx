@@ -3,7 +3,7 @@ import { LayoutDashboard, Users, ShoppingBag, Package, Store, MessageSquare, Fil
 import { useState } from "react";
 
 function Sidebar() {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() => window.innerWidth >= 768);
 
   const linkClass = ({ isActive }) =>
     isActive

@@ -5,7 +5,7 @@ import { useState, useEffect, useContext } from "react";
 import API from "../../services/api";
 
 function SellerSidebar() {
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() => window.innerWidth >= 768);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [user, setUser] = useState(null);
   const { logout } = useContext(AuthContext);

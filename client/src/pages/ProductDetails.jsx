@@ -146,7 +146,7 @@ const [reviewLoading, setReviewLoading] = useState(true);
         </div>
 
         <p className="text-sm text-gray-500">{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>
-        <button onClick={handleAddToCart} disabled={product.stock === 0} className="w-1/2 mt-3 bg-violet-600 text-white py-3 rounded-lg font-semibold hover:bg-violet-700 transition">
+        <button onClick={handleAddToCart} disabled={product.stock === 0} className="w-full sm:w-1/2 mt-3 disabled:cursor-not-allowed disabled:opacity-50 bg-violet-600 text-white py-3 rounded-lg font-semibold hover:bg-violet-700 transition">
           Add to Cart
         </button>
      

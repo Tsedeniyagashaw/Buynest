@@ -19,7 +19,7 @@ function Home() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <section className="rounded-md bg-gray-100 px-6 py-12 sm:px-10">
-        <h1 className=" text-5xl font-bold text-gray-900 sm:text-4xl"><b> Find what you need at <i>BuyNest</i></b></h1>
+        <h1 className=" text-4xl font-bold text-gray-900 sm:text-5xl"><b> Find what you need at <i>BuyNest</i></b></h1>
         <p className="mt-3 max-w-lg text-gray-600">Search in your own words, or ask the shopping assistant.</p>
         <Link to="/product" className="mt-6 inline-block rounded-sm bg-gray-900 px-6 py-3 text-sm font-medium text-white">Browse products</Link>
       </section>
