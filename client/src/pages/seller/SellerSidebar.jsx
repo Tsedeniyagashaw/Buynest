@@ -46,6 +46,21 @@ function SellerSidebar() {
     return () => clearInterval(interval);
   }, []);
 
+  const markAsRead = async (notification) => {
+    if (notification.isRead) return;
+    try {
+      const token = localStorage.getItem("token");
+      await API.put(`/notifications/${notification._id}/read`, {}, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === notification._id ? { ...n, isRead: true } : n)),
+      );
+    } catch (err) {
+      console.log(err.response?.data);
+    }
+  };
+
   const getInitials = (first, last) =>
     `${first?.[0] || ""}${last?.[0] || ""}`.toUpperCase();
 
@@ -236,6 +251,7 @@ function SellerSidebar() {
                   notifications.slice(0, 5).map((notification) => (
                     <div
                       key={notification._id}
+                      onClick={() => markAsRead(notification)}
                       className={`
                         px-4 py-3 border-b border-gray-50 cursor-pointer 
                         transition-colors hover:bg-gray-50
@@ -262,11 +278,6 @@ function SellerSidebar() {
                       </div>
                     </div>
                   ))
-                )}
-                {notifications.length > 5 && (
-                  <button className="w-full px-4 py-2 text-sm text-gray-900 hover:bg-gray-100 transition-colors font-medium">
-                    View all notifications
-                  </button>
                 )}
               </div>
             </div>

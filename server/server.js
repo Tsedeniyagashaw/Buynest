@@ -20,6 +20,9 @@ const aiRoutes = require("./routes/aiRoutes");
 
 const app = express();
 
+// Behind a hosting proxy, set TRUST_PROXY=1 so rate limits see each visitor's own IP.
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
+
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());

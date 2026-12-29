@@ -1,10 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const {protect}=require("../middleware/authMiddleware");
-const {authorizeRoles}=require("../controllers/authController");
-const { getNotifications, markAsRead }=require("../controllers/notificationController");
+const { protect } = require("../middleware/authMiddleware");
+const { getNotifications, markAsRead, markAllAsRead } = require("../controllers/notificationController");
 
-router.get("/", protect, authorizeRoles("seller"), getNotifications);
-router.put("/:id/read",protect,authorizeRoles("seller"),markAsRead);
+// Every query is limited to the logged-in user's own notifications, so any role may use these.
+router.get("/", protect, getNotifications);
+router.put("/mark-all-read", protect, markAllAsRead);
+router.put("/:id/read", protect, markAsRead);
 
-module.exports=router;
+module.exports = router;
