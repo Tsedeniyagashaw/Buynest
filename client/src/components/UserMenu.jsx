@@ -112,7 +112,8 @@ function UserMenu({ user }) {
                 </Link>
               )}
 
-              <Link
+              {!basePath && (
+<Link
                 to="/orders"
                 className="flex items-center gap-3 px-4 sm:px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors duration-150"
                 onClick={() => setOpen(false)}
@@ -120,8 +121,10 @@ function UserMenu({ user }) {
                 <FiShoppingBag className="w-4 h-4 flex-shrink-0" />
                 <span>My Orders</span>
               </Link>
+)}
 
-              <Link
+              {!basePath && (
+<Link
                 to="/wishlist"
                 className="flex items-center gap-3 px-4 sm:px-5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors duration-150"
                 onClick={() => setOpen(false)}
@@ -129,6 +132,7 @@ function UserMenu({ user }) {
                 <FiHeart className="w-4 h-4 flex-shrink-0" />
                 <span>Wishlist</span>
               </Link>
+)}
 
               <Link
                 to={`${basePath}/change-password`}
@@ -140,7 +144,8 @@ function UserMenu({ user }) {
               </Link>
 
 
-              <button
+              {user.role !== "admin" && (
+<button
                 onClick={() => {
                   setOpen(false);
                   setShowFeedback(true);
@@ -150,6 +155,7 @@ function UserMenu({ user }) {
                 <FiMessageSquare className="w-4 h-4 flex-shrink-0" />
                 <span>Contact Support</span>
               </button>
+)}
             </div>
 
             <div className="border-t border-gray-100"></div>

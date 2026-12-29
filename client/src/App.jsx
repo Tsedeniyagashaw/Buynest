@@ -31,6 +31,7 @@ import AdminFeedback from "./pages/admin/AdminFeedback"
 import Wishlist from "./pages/Wishlist"
 import ProtectedRoute from "./pages/ProtectedRoute"
 import Reports from "./pages/Reports"
+import StorefrontRoute from "./pages/StorefrontRoute"
 
 
 function App() {
@@ -43,7 +44,7 @@ function App() {
     <Navbar /> */}
 
    <Routes>
-  <Route path="/" element={<Layout />}>
+  <Route path="/" element={<StorefrontRoute><Layout /></StorefrontRoute>}>
     <Route index element={<Home />} />
     <Route path="search" element={<Search />} />
     <Route path="*" element={<p className="p-10 text-center text-gray-500">Page not found.</p>} />
@@ -61,7 +62,6 @@ function App() {
  element={<ProtectedRoute>  <Wishlist /> </ProtectedRoute>}
 />
 
-    <Route path="seller-dashboard" element={<SellerDashboard />} />
     {/* <Route path="seller-orders" element={<SellerOrders />} /> */}
     <Route path="products/:id" element={<ProductDetails />} />
     <Route 

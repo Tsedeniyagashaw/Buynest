@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 import API from "../../services/api";
-import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, } from "recharts";
 import { Package, ShoppingBag, Banknote, Clock, TrendingUp, Users, Eye, } from "lucide-react";
 
@@ -415,10 +414,6 @@ function SellerDashboard() {
                                                 {product.price.toLocaleString()}
                                             </p>
                                         </div>
-
-                                        <Link to={`/products/${product._id}`} className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors" title="View product">
-                                            <Eye className="w-4 h-4" />
-                                        </Link>
 
                                     </div>
                                 ))}

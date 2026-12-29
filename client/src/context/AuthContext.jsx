@@ -1,4 +1,5 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
+import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 
 export const AuthContext = createContext();
@@ -8,7 +9,21 @@ function AuthProvider({ children }) {
     const [token, setToken] = useState(
         localStorage.getItem("token") || null
     );
-    const [user, setUser] = useState(null); 
+    // The profile is kept with the token it belongs to, so a new login is never mistaken for the old one.
+    const [session, setSession] = useState({});
+    const current = token && session.token === token ? session : {};
+    const user = current.user ?? null;
+    const role = user?.role ?? null;
+    const checking = Boolean(token) && session.token !== token;
+    const authError = current.status;
+    const setUser = (next) => setSession({ token, user: next });
+
+    useEffect(() => {
+        if (!token) return;
+        API.get("/auth/profile", { headers: { Authorization: `Bearer ${token}` } })
+            .then(({ data }) => setSession({ token, user: data }))
+            .catch((error) => setSession({ token, status: error.response?.status || 0 }));
+    }, [token]);
 
     const login = (newToken, userData) => {
         localStorage.setItem("token", newToken);
@@ -25,7 +40,7 @@ function AuthProvider({ children }) {
             localStorage.removeItem("user");
             
             setToken(null);
-            setUser(null);
+            setSession({});
             
             window.dispatchEvent(new CustomEvent('authChange', { 
                 detail: { action: 'logout' } 
@@ -39,7 +54,7 @@ function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{  token, user, setUser, login, logout, isAuthenticated: !!token  }} >
+        <AuthContext.Provider value={{  token, user, role, checking, authError, setUser, login, logout, isAuthenticated: !!token  }} >
             {children}
         </AuthContext.Provider>
     );
