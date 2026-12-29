@@ -1,3 +1,4 @@
+const { sellerView } = require("../utils/orderStatus");
 const User = require("../models/user");
 const Orders = require("../models/Order");
 const Product = require("../models/Product");
@@ -24,11 +25,11 @@ const getSellerStats = async (req, res) => {
     const products = await Product.countDocuments({
       seller: req.user.id,
     });
-    const sellerOrders = await Orders.find({
+    const sellerOrders = (await Orders.find({
       "orderItems.seller": req.user.id,
     })
-      .populate("user", "firstName lastName")
-      .populate("orderItems.product");
+      .populate("user", "firstName lastName"))
+      .map((order) => sellerView(order, req.user.id));
     const pendingOrders = sellerOrders.filter((order) => order.status === "pending").length;
 
     const shippedOrders = sellerOrders.filter((order) => order.status === "shipped").length;

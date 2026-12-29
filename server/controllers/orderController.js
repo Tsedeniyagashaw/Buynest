@@ -3,6 +3,7 @@ const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const Notification = require("../models/Notification");
 const crypto = require("crypto");
+const { FULFILLABLE, sellerView } = require("../utils/orderStatus");
 
 // Put reserved units back into stock.
 const restock = (items) =>
@@ -12,6 +13,15 @@ const restock = (items) =>
 const createOrder = async (req, res) => {
   const reserved = [];
   try {
+    const shippingAddress = {};
+    for (const field of ["fullName", "phone", "city", "address"]) {
+      const value = req.body?.shippingAddress?.[field];
+      if (typeof value !== "string" || !value.trim() || value.trim().length > 200) {
+        return res.status(400).json({ message: "Enter your full name, phone number, city and delivery address" });
+      }
+      shippingAddress[field] = value.trim();
+    }
+
     const cart = await Cart.findOne({ user: req.user.id })
       .populate("items.product", "name price seller category image isActive");
 
@@ -54,7 +64,7 @@ const createOrder = async (req, res) => {
     const totalPrice = Math.round(
       orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) * 100) / 100;
 
-    const order = await Order.create({ user: req.user.id, orderItems, totalPrice });
+    const order = await Order.create({ user: req.user.id, orderItems, totalPrice, shippingAddress });
     reserved.length = 0;
 
     cart.items = [];
@@ -101,7 +111,43 @@ const payOrder = buyerTransition("pending", () => ({
   paidAt: new Date(),
 }));
 const cancelOrder = buyerTransition("pending", () => ({ status: "cancelled" }));
-const confirmDelivery = buyerTransition("shipped", () => ({ status: "delivered" }));
+
+// Move the whole order forward once every item has reached that stage.
+const advanceOrder = async (id) => {
+  await Order.updateOne(
+    { _id: id, status: "paid", orderItems: { $not: { $elemMatch: { fulfillment: { $nin: ["shipped", "delivered"] } } } } },
+    { status: "shipped" });
+  await Order.updateOne(
+    { _id: id, status: { $in: ["paid", "shipped"] }, orderItems: { $not: { $elemMatch: { fulfillment: { $ne: "delivered" } } } } },
+    { status: "delivered" });
+};
+
+// The buyer confirms every item that has been shipped so far.
+const confirmDelivery = async (req, res) => {
+  try {
+    const mine = { _id: req.params.id, user: req.user.id };
+    const order = await Order.findOne(mine);
+    const legacy = order?.status === "shipped" && order.orderItems.every((i) => !i.fulfillment);
+    const shipped = order && FULFILLABLE.includes(order.status) &&
+      (legacy || order.orderItems.some((i) => i.fulfillment === "shipped"));
+
+    if (!shipped) {
+      return res.status(400).json({ message: "There is nothing shipped to confirm on this order" });
+    }
+
+    if (legacy) {
+      await Order.updateOne(mine, { $set: { "orderItems.$[].fulfillment": "delivered" } });
+    } else {
+      await Order.updateOne(mine,
+        { $set: { "orderItems.$[i].fulfillment": "delivered" } },
+        { arrayFilters: [{ "i.fulfillment": "shipped" }] });
+    }
+    await advanceOrder(order._id);
+    res.json(await Order.findOne(mine));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 const getMyOrders = async (req, res) => {
     try {
@@ -125,8 +171,8 @@ const orders = await Order.find({
 
 const updateOrderStatus = async (req, res) => {
   try {
-    const { status } = req.body;
-    const order = await Order.findOne({ _id: req.params.id, "orderItems.seller": req.user.id });
+    const mine = { _id: req.params.id, "orderItems.seller": req.user.id };
+    const order = await Order.findOne(mine);
 
     if (!order) {
       return res.status(404).json({
@@ -134,19 +180,22 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
-    // Sellers only ship paid orders. Payment and delivery are confirmed by the buyer side.
-    if (!(order.status === "paid" && status === "shipped")) {
+    // Sellers only ship their own items on paid orders. The buyer confirms delivery.
+    const current = sellerView(order, req.user.id).status;
+    if (!(current === "paid" && req.body.status === "shipped")) {
       return res.status(400).json({ message: "You can only mark a paid order as shipped" });
     }
 
-    order.status = status;
-    await order.save();
+    await Order.updateOne(
+      { _id: order._id, status: "paid" },
+      { $set: { "orderItems.$[i].fulfillment": "shipped" } },
+      { arrayFilters: [{ "i.seller": req.user.id, "i.fulfillment": { $exists: false } }] });
+    await advanceOrder(order._id);
 
     const updatedOrder = await Order.findById(order._id)
-      .populate("user", "firstName lastName email")
-      .populate("orderItems.product");
+      .populate("user", "firstName lastName email");
 
-    res.json(updatedOrder);
+    res.json(sellerView(updatedOrder, req.user.id));
 
   } catch (error) {
     res.status(500).json({
@@ -161,10 +210,9 @@ const getSellerOrders = async (req, res) => {
     const orders = await Order.find({
       "orderItems.seller": req.user.id,
     })
-      .populate("user", "firstName email")
-      .populate("orderItems.product", "name price");
+      .populate("user", "firstName lastName email");
 
-    res.json(orders);
+    res.json(orders.map((order) => sellerView(order, req.user.id)));
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -176,9 +224,9 @@ const getSellerAnalytics = async (req, res) => {
   try {
     const sellerId = req.user.id;
 
-    const orders = await Order.find({
+    const orders = (await Order.find({
       "orderItems.seller": sellerId,
-    });
+    })).map((order) => sellerView(order, sellerId));
 
     let totalRevenue = 0;
     let totalOrders = orders.length;

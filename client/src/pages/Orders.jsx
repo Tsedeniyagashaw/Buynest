@@ -64,13 +64,19 @@ function Orders() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-gray-900">{item.name}</p>
                   <p className="text-sm text-gray-500">{item.quantity} × ${item.price}</p>
+                  {item.fulfillment && <p className="text-xs capitalize text-gray-500">{item.fulfillment}</p>}
                 </div>
-                {order.status === "delivered" && (
+                {(item.fulfillment || order.status) === "delivered" && (
                   <button className={light} onClick={() => { setSelectedProduct({ product: item.product, productName: item.name, orderId: order._id }); setShowReviewModal(true); }}>Review</button>
                 )}
               </li>
             ))}
           </ul>
+          {order.shippingAddress?.address && (
+            <p className="mb-3 text-sm text-gray-500">
+              Deliver to {order.shippingAddress.fullName}, {order.shippingAddress.address}, {order.shippingAddress.city} ({order.shippingAddress.phone})
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
             <span className="mr-auto font-bold">Total ${order.totalPrice}</span>
             {order.status === "pending" && (
@@ -79,7 +85,7 @@ function Orders() {
                 <button className={dark} onClick={() => orderAction(order._id, "pay")}>Pay now (demo)</button>
               </>
             )}
-            {order.status === "shipped" && <button className={dark} onClick={() => orderAction(order._id, "confirm")}>Confirm delivery</button>}
+            {(order.status === "shipped" || order.orderItems.some((i) => i.fulfillment === "shipped")) && <button className={dark} onClick={() => orderAction(order._id, "confirm")}>Confirm delivery</button>}
           </div>
         </article>
       ))}

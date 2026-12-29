@@ -47,12 +47,25 @@ const orderSchema = new mongoose.Schema(
           type: Number,
           required: true,
         },
+
+        // Set when this item's seller ships it, and again when the buyer receives it.
+        fulfillment: {
+          type: String,
+          enum: ["shipped", "delivered"],
+        },
       },
     ],
 
     totalPrice: {
       type: Number,
       required: true,
+    },
+
+    shippingAddress: {
+      fullName: String,
+      phone: String,
+      city: String,
+      address: String,
     },
 
     paymentReference: String,

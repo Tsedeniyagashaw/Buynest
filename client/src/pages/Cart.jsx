@@ -7,20 +7,29 @@ function Cart() {
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const [address, setAddress] = useState({ fullName: "", phone: "", city: "", address: "" });
+  const [placing, setPlacing] = useState(false);
 
-  const handleCheckout = async () => {
+  // Start with the name and phone from the profile.
+  useEffect(() => {
+    API.get("/auth/profile", { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
+      .then(({ data }) => setAddress((a) => ({
+        ...a,
+        fullName: a.fullName || [data.firstName, data.lastName].filter(Boolean).join(" "),
+        phone: a.phone || data.phoneNumber || "",
+      })))
+      .catch(() => {});
+  }, []);
+
+  const handleCheckout = async (e) => {
+    e.preventDefault();
+    setPlacing(true);
     try {
       const token = localStorage.getItem("token");
 
       const res = await API.post(
         "/orders",
-        {
-          orderItems: cart.items.map((item) => ({
-            product: item.product._id,
-            quantity: item.quantity,
-            seller: item.product.seller,
-          })),
-        },
+        { shippingAddress: address },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -33,6 +42,8 @@ function Cart() {
       navigate("/orders");
     } catch (error) {
       alert(error.response?.data?.message || "Checkout failed");
+    } finally {
+      setPlacing(false);
     }
   };
 
@@ -135,8 +146,19 @@ function Cart() {
       <p className="mt-4 flex justify-between text-lg font-bold">
         <span>Total</span><span>${total.toFixed(2)}</span>
       </p>
-      <button onClick={handleCheckout} className="mt-4 w-full rounded-xl bg-gray-900 py-3 font-medium text-white">Place order</button>
-      <p className="mt-2 text-center text-xs text-gray-500">You pay on the Orders page. This is a demo payment.</p>
+      <form onSubmit={handleCheckout} className="mt-6 space-y-3">
+        <h2 className="text-lg font-bold text-gray-900">Delivery address</h2>
+        {[["fullName", "Full name", "name"], ["phone", "Phone number", "tel"], ["city", "City", "address-level2"], ["address", "Sub-city, woreda, house number or landmark", "street-address"]].map(([field, label, autoComplete]) => (
+          <label key={field} className="block text-sm text-gray-700">
+            {label}
+            <input required maxLength={200} autoComplete={autoComplete} type={field === "phone" ? "tel" : "text"} value={address[field]}
+              onChange={(e) => setAddress({ ...address, [field]: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          </label>
+        ))}
+        <button disabled={placing} className="w-full rounded-xl bg-gray-900 py-3 font-medium text-white disabled:opacity-50">{placing ? "Placing order…" : "Place order"}</button>
+        <p className="text-center text-xs text-gray-500">You pay on the Orders page. This is a demo payment.</p>
+      </form>
     </div>
   );
 }

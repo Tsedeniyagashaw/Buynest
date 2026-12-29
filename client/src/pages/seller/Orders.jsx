@@ -290,6 +290,14 @@ function SellerOrders() {
                     </div>
                   </div>
 
+                  <div className="px-5 pt-3 text-sm text-gray-600">
+                    {order.shippingAddress?.address
+                      ? `Deliver to: ${order.shippingAddress.fullName}, ${order.shippingAddress.address}, ${order.shippingAddress.city}. Phone: ${order.shippingAddress.phone}`
+                      : order.status === "pending" || order.status === "cancelled"
+                        ? "The address appears once the order is paid."
+                        : "No address saved for this order."}
+                  </div>
+
                   {/* Order Items */}
                   <div className="px-5">
                     <div className="divide-y divide-gray-100">

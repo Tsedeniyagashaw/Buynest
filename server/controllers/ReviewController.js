@@ -1,6 +1,7 @@
 const Review = require("../models/Review");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const { itemStatus } = require("../utils/orderStatus");
 
 
 
@@ -55,7 +56,11 @@ const createReview = async (req, res) => {
             });
 
         }
-        if (existingOrder.status !== "delivered") {
+        const received = existingOrder.orderItems.some(
+            item => item.product.toString() === product && itemStatus(existingOrder, item) === "delivered"
+        );
+        const bought = existingOrder.orderItems.some(item => item.product.toString() === product);
+        if (bought && !received) {
 
             return res.status(400).json({
                 message: "You can only review delivered products."
