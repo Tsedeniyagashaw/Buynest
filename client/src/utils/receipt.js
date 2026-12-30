@@ -1,12 +1,16 @@
 const money = (n) => `ETB ${Number(n).toFixed(2)}`;
 
-export async function buildReceipt(order) {
+export async function buildReceipt(order, buyer) {
   // Loaded only when a receipt is asked for, because the libraries are large.
   const { jsPDF } = await import("jspdf");
   const { autoTable } = await import("jspdf-autotable");
   const doc = new jsPDF();
   const a = order.shippingAddress || {};
   const fee = order.deliveryFee || 0;
+  // The buyer is the account holder. Older orders may have no delivery details.
+  const name = [buyer?.firstName, buyer?.middleName, buyer?.lastName].filter(Boolean).join(" ") || a.fullName;
+  const phone = buyer?.phoneNumber || a.phone;
+  const deliverTo = [a.fullName, a.phone, a.address, a.subcity, a.city].filter(Boolean).join(", ");
 
   doc.setFontSize(16).text("BuyNest: Payment receipt", 14, 16);
   doc.setFontSize(10).text([
@@ -14,8 +18,8 @@ export async function buildReceipt(order) {
     `Paid on: ${new Date(order.paidAt).toLocaleDateString("en-GB")}`,
     `Payment reference: ${order.paymentReference || "-"}`,
     `Status when downloaded: ${order.status}`,
-    `Buyer: ${a.fullName || "-"}, ${a.phone || "-"}`,
-    `Address: ${[a.address, a.subcity, a.city].filter(Boolean).join(", ")}`,
+    `Buyer: ${[name, phone].filter(Boolean).join(", ") || "-"}`,
+    `Deliver to: ${deliverTo || "not recorded for this order"}`,
   ], 14, 26, { maxWidth: 180 });
 
   autoTable(doc, {
@@ -33,6 +37,6 @@ export async function buildReceipt(order) {
   return doc;
 }
 
-export async function downloadReceipt(order) {
-  (await buildReceipt(order)).save(`buynest-receipt-${order._id.slice(-8)}.pdf`);
+export async function downloadReceipt(order, buyer) {
+  (await buildReceipt(order, buyer)).save(`buynest-receipt-${order._id.slice(-8)}.pdf`);
 }

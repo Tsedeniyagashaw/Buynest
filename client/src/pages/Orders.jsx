@@ -1,5 +1,6 @@
 import toast from "react-hot-toast";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../context/AuthContext";
 import API from "../services/api";
 import DeliveryCode from "../components/DeliveryCode";
 import ReviewModal from "../components/ReviewModal";
@@ -8,6 +9,7 @@ import { downloadReceipt } from "../utils/receipt";
 import { Link } from "react-router-dom";
 
 function Orders() {
+  const { user } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -165,7 +167,7 @@ function Orders() {
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
             <span className="mr-auto font-bold">Total ETB {order.totalPrice}{order.deliveryFee > 0 && <small className="block font-normal text-gray-500">includes ETB {order.deliveryFee} delivery</small>}</span>
             {order.paidAt && (
-              <button className={light} onClick={() => downloadReceipt(order).catch(() => toast.error("Could not create the receipt"))}>Receipt</button>
+              <button className={light} onClick={() => downloadReceipt(order, user).catch(() => toast.error("Could not create the receipt"))}>Receipt</button>
             )}
             {order.status === "pending" && (
               <>
