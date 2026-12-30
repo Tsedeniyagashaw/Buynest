@@ -1,6 +1,7 @@
 const User = require("../models/user");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const { insights } = require("../utils/dashboard");
 
 const getAllUsers = async (req, res) => {
     try {
@@ -224,7 +225,21 @@ const getAdminStats = async (req, res) => {
       User.countDocuments({ role: "seller", isApproved: false })
     ]);
 
+    const statuses = ["pending", "paid", "shipped", "delivered", "cancelled"];
+    const [counts, recentOrders, refundsNeeded, shop] = await Promise.all([
+      Promise.all(statuses.map((status) => Order.countDocuments({ status }))),
+      Order.find().sort({ createdAt: -1 }).limit(5)
+        .select("user totalPrice status createdAt").populate("user", "firstName lastName"),
+      Order.countDocuments({ $expr: { $gt: [{ $size: { $setDifference: [
+        { $ifNull: ["$extraPayments", []] }, { $ifNull: ["$refundedPayments", []] }] } }, 0] } }),
+      insights()
+    ]);
+
     res.json({
+      ...shop,
+      orderStatus: Object.fromEntries(statuses.map((status, i) => [status, counts[i]])),
+      recentOrders,
+      refundsNeeded,
       users,
       products,
       orders,

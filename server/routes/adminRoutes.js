@@ -8,6 +8,15 @@ const { getAllUsers,getPendingSellers, approveSeller, getAllOrders, getAllProduc
 
 const { adminReport } = require("../controllers/reportController");
 const { register } = require("../controllers/authController")
+const monitor = require("../controllers/monitorController");
+
+const admin = [protect, authorizeRoles("admin")];
+router.get("/payments", admin, monitor.adminPayments);
+router.put("/payments/:id/refunded", admin, monitor.markRefunded);
+router.get("/inventory", admin, monitor.adminInventory);
+router.get("/reviews", admin, monitor.adminReviews);
+router.delete("/reviews/:id", admin, monitor.removeReview);
+router.get("/subscribers", admin, monitor.subscribers);
 
 router.get("/users", protect, authorizeRoles("admin"), getAllUsers);
 router.get("/pending-sellers", protect, authorizeRoles("admin"), getPendingSellers);

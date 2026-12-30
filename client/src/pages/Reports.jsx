@@ -1,129 +1,105 @@
 import { useEffect, useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import toast from "react-hot-toast";
 import API from "../services/api";
+import { auth } from "../utils/format";
+import { buildTable, localDay, reportTypes, show } from "../utils/reportTypes";
+import { download } from "../utils/reportExport";
 
-// Days are Ethiopian time, the same as on the server.
-const day = (daysAgo = 0) => new Date(Date.now() + 3 * 3600e3 - daysAgo * 86400e3).toISOString().slice(0, 10);
-const etb = (value) => `ETB ${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-// Quote every cell, and stop spreadsheet programs running text that looks like a formula.
-const cell = (value) => {
-  const text = typeof value === "string" && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
-  return `"${text.replace(/"/g, '""')}"`;
-};
-
-const downloadCsv = (report, isAdmin) => {
-  const columns = ["date", "order", ...(isAdmin ? ["seller"] : []), "product", "quantity", "price", "total"];
-  const headings = columns.map((c) => (c === "price" || c === "total" ? `${c} (ETB)` : c));
-  const rows = [headings, ...report.lines.map((line) => columns.map((c) => line[c]))];
-  // The first character tells Excel the file is UTF-8.
-  const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `buynest-sales-${report.from}-to-${report.to}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
-};
-
-function Table({ title, headings, rows, empty }) {
-  return (
-    <section className="rounded-xl border border-gray-200 bg-white">
-      <h2 className="border-b border-gray-200 px-5 py-4 font-semibold text-gray-900">{title}</h2>
-      {rows.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-gray-500">{empty}</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase text-gray-500">
-              <tr>{headings.map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {rows.map(({ id, cells }) => (
-                <tr key={id}>{cells.map((c, i) => <td key={i} className="px-5 py-3 text-gray-700">{c}</td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
+const day = (daysAgo = 0) => localDay(Date.now() - daysAgo * 86400e3);
 
 function Reports({ role }) {
   const isAdmin = role === "admin";
+  const { type = "summary" } = useParams();
+  const navigate = useNavigate();
   const [dates, setDates] = useState({ from: day(89), to: day() });
   const [range, setRange] = useState(dates);
   const [result, setResult] = useState({});
 
+  const types = reportTypes(isAdmin);
+  const known = types.some(([id]) => id === type);
+  const url = type === "inventory" ? (isAdmin ? "/admin/inventory" : "/products/my-products")
+    : type === "payments" ? "/admin/payments"
+    : isAdmin ? "/admin/report" : "/seller/report";
+  const key = `${url} ${range.from} ${range.to}`;
+
   useEffect(() => {
     let current = true;
-    API.get(isAdmin ? "/admin/report" : "/seller/report", {
-      params: range,
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    })
-      .then(({ data }) => current && setResult({ range, report: data }))
-      .catch((error) => current && setResult({ range, error: error.response?.data?.message || "Could not load the report" }));
+    API.get(url, { ...auth(), params: range })
+      .then(({ data }) => current && setResult({ key, data }))
+      .catch((e) => current && setResult({ key, error: e.response?.data?.message || "Could not load the report" }));
     return () => { current = false; };
-  }, [isAdmin, range]);
+  }, [url, range, key]);
 
-  const loading = result.range !== range;
-  const { report, error } = result;
+  if (!known) return <Navigate to={`/${role}/reports`} replace />;
+
+  const loading = result.key !== key;
+  const table = !loading && result.data ? buildTable(type, result.data, { isAdmin, ...range }) : null;
   const input = "mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-2";
+  const button = "rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium disabled:opacity-40";
+  const save = (format) => download(table, format, `buynest-${type}-${range.from}-to-${range.to}`)
+    .catch(() => toast.error("Could not create the file"));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">{isAdmin ? "Platform report" : "Shop report"}</h1>
-        <p className="text-sm text-gray-500">Paid orders only. These are test sales, so no real money was received.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{types.find(([id]) => id === type)[1]}</h1>
+        <p className="text-sm text-gray-500">{table?.note || "These are test sales, so no real money was received."}</p>
       </div>
 
       <form className="flex flex-wrap items-end gap-3 text-sm text-gray-700" onSubmit={(e) => { e.preventDefault(); setRange({ ...dates }); }}>
-        <label>From<input type="date" required max={dates.to} value={dates.from} onChange={(e) => setDates({ ...dates, from: e.target.value })} className={input} /></label>
-        <label>To<input type="date" required min={dates.from} value={dates.to} onChange={(e) => setDates({ ...dates, to: e.target.value })} className={input} /></label>
-        <button className="rounded-lg bg-brand px-4 py-2 font-medium text-white">Show report</button>
-        <button type="button" disabled={loading || !report?.lines.length} onClick={() => downloadCsv(report, isAdmin)}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium disabled:opacity-40">Download CSV</button>
+        {!isAdmin && (
+          <label>Report
+            <select value={type} onChange={(e) => navigate(`/seller/reports/${e.target.value}`)} className={input}>
+              {types.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
+        )}
+        {type !== "inventory" && (
+          <>
+            <label>From<input type="date" required max={dates.to} value={dates.from} onChange={(e) => setDates({ ...dates, from: e.target.value })} className={input} /></label>
+            <label>To<input type="date" required min={dates.from} value={dates.to} onChange={(e) => setDates({ ...dates, to: e.target.value })} className={input} /></label>
+            <button className="rounded-lg bg-brand px-4 py-2 font-medium text-white">Show report</button>
+          </>
+        )}
+        {[["pdf", "PDF"], ["xlsx", "Excel"], ["csv", "CSV"]].map(([format, label]) => (
+          <button key={format} type="button" disabled={!table?.rows.length} onClick={() => save(format)} className={button}>{label}</button>
+        ))}
       </form>
 
-      {loading ? <p className="text-gray-500">Loading report…</p> : error ? <p role="alert" className="text-red-600">{error}</p> : (
+      {loading ? <p className="text-gray-500">Loading report…</p> : result.error ? <p role="alert" className="text-red-600">{result.error}</p> : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[["Total sales", etb(report.totalSales)], ["Paid orders", report.orders], ["Items sold", report.units]].map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-sm text-gray-500">{label}</p>
-                <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
-              </div>
-            ))}
-          </div>
-
-          <section className="rounded-xl border border-gray-200 bg-white p-5">
-            <h2 className="mb-4 font-semibold text-gray-900">Sales by month</h2>
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={report.monthly}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} width={70} />
-                <Tooltip formatter={(value) => [etb(value), "Sales"]} />
-                <Bar dataKey="sales" fill="var(--color-brand)" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </section>
-
-          <Table
-            title={isAdmin ? "Top sellers" : "Sales by product"}
-            headings={[isAdmin ? "Seller" : "Product", "Orders", "Items", "Sales"]}
-            rows={(isAdmin ? report.topSellers : report.topProducts).map((r) => ({ id: r.id, cells: [r.name, r.orders, r.units, etb(r.sales)] }))}
-            empty="No sales in these dates."
-          />
-
-          {!isAdmin && (
-            <Table
-              title="Low stock today (5 or fewer)"
-              headings={["Product", "Left"]}
-              rows={report.lowStock.map((p) => ({ id: p._id, cells: [p.name, p.stock === 0 ? "Out of stock" : p.stock] }))}
-              empty="No products are running low."
-            />
+          {type === "summary" && (
+            <section className="rounded-xl border border-gray-200 bg-white p-5">
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={result.data.monthly}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 12 }} width={70} />
+                  <Tooltip formatter={(value) => [`ETB ${show(value, "money")}`, "Sales"]} />
+                  <Bar dataKey="sales" fill="var(--color-brand)" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </section>
           )}
+          <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase text-gray-500">
+                <tr className="border-b border-gray-200">
+                  {table.columns.map((c) => <th key={c.key} className={`px-4 py-3 font-medium ${c.kind === "text" ? "" : "text-right"}`}>{c.head}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {[...table.rows, ...(table.total ? [table.total] : [])].map((row, i) => (
+                  <tr key={i} className={row === table.total ? "font-semibold" : ""}>
+                    {table.columns.map((c) => <td key={c.key} className={`px-4 py-3 text-gray-700 ${c.kind === "text" ? "" : "text-right"}`}>{show(row[c.key], c.kind)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {table.rows.length === 0 && <p className="p-8 text-center text-sm text-gray-500">Nothing to report for this selection.</p>}
+          </div>
         </>
       )}
     </div>

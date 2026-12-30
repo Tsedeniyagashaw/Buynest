@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, } from "recharts";
 import { Package, ShoppingBag, Banknote, Clock, TrendingUp, Users, Eye, } from "lucide-react";
+import { SellerInsights } from "../../components/Insights";
 
 function SellerDashboard() {
     const [stats, setStats] = useState(null);
@@ -106,6 +107,8 @@ function SellerDashboard() {
                     />
 
                 </div>
+
+                {stats.insights && <SellerInsights data={stats.insights} />}
 
                 {/* Charts */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">

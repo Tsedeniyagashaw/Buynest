@@ -26,6 +26,15 @@ html.dark img[alt="BuyNest"] { filter: invert(1); }
   }
 }
 
+/* Dark mode: dashboard pieces */
+html.dark .bg-white\/80 { background-color: rgb(24 24 24 / 0.85); }
+html.dark .bg-red-50, html.dark .hover\:bg-red-50:hover { background-color: #2b1717; }
+html.dark input, html.dark select, html.dark textarea { background-color: #1f1f1f; color: #eee; }
+html.dark .recharts-default-tooltip { background-color: #222 !important; border-color: #444 !important; }
+
+html.dark .bg-brand .text-white { color: #171717; }
+html.dark .divide-gray-100 > :not(:last-child), html.dark .divide-gray-200 > :not(:last-child) { border-color: #333; }
+
 /* theme:start */
 @theme {
   --color-brand: #404040;

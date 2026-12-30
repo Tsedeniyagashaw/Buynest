@@ -2,6 +2,7 @@ const { sellerView } = require("../utils/orderStatus");
 const User = require("../models/user");
 const Orders = require("../models/Order");
 const Product = require("../models/Product");
+const { insights } = require("../utils/dashboard");
 
 const getSellerProfile = async (req, res) => {
   try {
@@ -71,6 +72,8 @@ const getSellerStats = async (req, res) => {
     });
 
     res.json({
+      insights: await insights(req.user.id),
+
       products,
 
       orders: sellerOrders.length,

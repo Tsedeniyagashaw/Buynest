@@ -272,4 +272,4 @@ const getSellerAnalytics = async (req, res) => {
 };
 
 
-module.exports = { createOrder, getMyOrders, getSellerOrders, updateOrderStatus, getSellerAnalytics, payOrder, cancelOrder, confirmDelivery };
+module.exports = { restock, createOrder, getMyOrders, getSellerOrders, updateOrderStatus, getSellerAnalytics, payOrder, cancelOrder, confirmDelivery };

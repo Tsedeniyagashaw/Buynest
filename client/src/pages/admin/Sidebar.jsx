@@ -1,9 +1,13 @@
-import { Link, NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, ShoppingBag, Package, Store, MessageSquare, FileText, ChevronDown, ShieldCheck, } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { reportTypes } from "../../utils/reportTypes";
+import { LayoutDashboard, Users, ShoppingBag, Package, Store, MessageSquare, FileText, ChevronDown, ShieldCheck, CreditCard, Boxes, Star, Mail, } from "lucide-react";
 import { useState } from "react";
 
 function Sidebar() {
   const [isExpanded, setIsExpanded] = useState(true);
+  const { pathname } = useLocation();
+  const inReports = pathname.startsWith("/admin/reports");
+  const [reportsOpen, setReportsOpen] = useState(inReports);
 
   const linkClass = ({ isActive }) =>
     isActive
@@ -21,11 +25,6 @@ function Sidebar() {
       end: true,
       icon: LayoutDashboard,
       label: "Dashboard",
-    },
-    {
-      to: "/admin/reports",
-      icon: FileText,
-      label: "Reports",
     },
     {
       to: "/admin/users",
@@ -47,6 +46,10 @@ function Sidebar() {
       icon: Store,
       label: "Sellers",
     },
+    { to: "/admin/payments", icon: CreditCard, label: "Payments" },
+    { to: "/admin/inventory", icon: Boxes, label: "Inventory" },
+    { to: "/admin/reviews", icon: Star, label: "Reviews" },
+    { to: "/admin/subscribers", icon: Mail, label: "Subscribers" },
     {
       to: "/admin/feedback",
       icon: MessageSquare,
@@ -119,6 +122,25 @@ function Sidebar() {
               )}
             </NavLink>
           ))}
+
+          <button type="button" aria-expanded={reportsOpen && isExpanded}
+            onClick={() => { setReportsOpen(!isExpanded || !reportsOpen); setIsExpanded(true); }}
+            title={!isExpanded ? "Reports" : ""}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 ${inReports ? "text-gray-900 bg-gray-100" : "text-gray-600"}`}>
+            <FileText className="w-5 h-5 text-gray-400" />
+            {isExpanded && <span className="font-medium text-sm">Reports</span>}
+            {isExpanded && <ChevronDown className={`ml-auto w-4 h-4 transition-transform ${reportsOpen ? "rotate-180" : ""}`} />}
+          </button>
+          {reportsOpen && isExpanded && (
+            <div className="ml-6 space-y-1 border-l border-gray-200 pl-3">
+              {reportTypes(true).map(([id, label]) => (
+                <NavLink key={id} to={id === "summary" ? "/admin/reports" : `/admin/reports/${id}`} end
+                  className={({ isActive }) => `block rounded-lg px-3 py-2 text-sm ${isActive ? "bg-brand text-white" : "text-gray-600 hover:bg-gray-100"}`}>
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          )}
         </div>
       </nav>
 

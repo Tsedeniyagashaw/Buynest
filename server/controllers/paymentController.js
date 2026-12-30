@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const Order = require("../models/Order");
 const User = require("../models/user");
+const Notification = require("../models/Notification");
 const chapa = require("../utils/chapa");
 
 const fail = (res, error) => {
@@ -27,9 +28,9 @@ const lookUp = async (attempt) => {
 };
 
 // Ask Chapa about every checkout started for this order and mark it paid if one succeeded.
-const settle = async (order) => {
+const settle = async (order, attempts = order.paymentAttempts) => {
   let status = null;
-  for (const attempt of order.paymentAttempts) {
+  for (const attempt of attempts) {
     let payment;
     try {
       payment = await lookUp(attempt);
@@ -54,9 +55,65 @@ const settle = async (order) => {
       { _id: order._id, status: "pending" },
       { status: "paid", paymentReference: payment.chapa_reference, paidAt: new Date() },
       { returnDocument: "after" });
-    return { order: paid || (await Order.findById(order._id)), status };
+    return { order: paid || (await Order.findById(order._id)), status, payment };
   }
   return { order, status };
+};
+
+// Money arrived for an order that was cancelled, or already paid another way. Record it once and tell the admins.
+const flagExtraPayment = async (order, reference) => {
+  const { modifiedCount } = await Order.updateOne(
+    { _id: order._id, extraPayments: { $ne: reference } },
+    { $addToSet: { extraPayments: reference } });
+  if (!modifiedCount) return;
+  console.error(`Refund needed: extra payment ${reference} on order ${order._id}`);
+  const admins = await User.find({ role: "admin" });
+  await Notification.insertMany(admins.map((admin) => ({
+    user: admin._id,
+    type: "order",
+    order: order._id,
+    message: `Refund needed: extra payment ${reference} on order ${String(order._id).slice(-8)}`,
+  })));
+};
+
+const validSignature = (body, signature) => {
+  const secret = (process.env.CHAPA_WEBHOOK_SECRET || "").trim();
+  if (!secret || !Buffer.isBuffer(body) || typeof signature !== "string") return false;
+  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(body).digest("hex"));
+  const given = Buffer.from(signature);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+};
+
+// Chapa calls this itself, so an order is marked paid even if the buyer never comes back.
+// The message is only a hint: the payment is still verified with Chapa before anything changes.
+const webhook = async (req, res) => {
+  if (!validSignature(req.body, req.get("x-chapa-signature"))) return res.sendStatus(401);
+  try {
+    let event;
+    try {
+      event = JSON.parse(req.body.toString("utf8"));
+    } catch {
+      return res.sendStatus(400);
+    }
+    const reference = event?.merchant_reference;
+    if (event?.event !== "payment.success" || typeof reference !== "string" || !chapa.isEnabled()) {
+      return res.sendStatus(200);
+    }
+    const order = await Order.findOne({ "paymentAttempts.reference": reference });
+    if (!order) return res.sendStatus(200);
+
+    const attempt = order.paymentAttempts.find((a) => a.reference === reference);
+    const result = await settle(order, [attempt]);
+    // Chapa says it succeeded but verification does not agree yet: ask it to send this again.
+    if (result.status !== "SUCCESS" && result.status !== "MISMATCH") return res.sendStatus(503);
+    if (result.status === "SUCCESS" && result.order.paymentReference !== result.payment.chapa_reference) {
+      await flagExtraPayment(result.order, result.payment.chapa_reference);
+    }
+    res.sendStatus(200);
+  } catch (error) {
+    console.error("Webhook error:", error.message);
+    res.sendStatus(500); // Chapa may retry
+  }
 };
 
 const findMine = (req) => Order.findOne({ _id: req.params.id, user: req.user.id });
@@ -137,4 +194,4 @@ const cancel = (cancelOrder) => async (req, res) => {
   }
 };
 
-module.exports = { paymentConfig, pay, checkPayment, cancel };
+module.exports = { paymentConfig, pay, checkPayment, cancel, settle, webhook };

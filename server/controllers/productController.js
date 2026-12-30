@@ -60,7 +60,7 @@ const getProducts = async (req, res) => {
     ...keyword,
     isActive: { $ne: false }
 })
-            .populate("seller", "email role");
+            .populate("seller", "role");
 
         res.json(products);
     } catch (error) {

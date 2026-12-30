@@ -7,6 +7,7 @@ import { FiSearch, FiBell, FiMessageSquare, FiShoppingBag } from "react-icons/fi
 import { FiCheckCircle } from "react-icons/fi";
 import { Store, Bell, Package } from "lucide-react";
 import UserMenu from "../../components/UserMenu";
+import ThemeToggle from "../../components/ThemeToggle";
 import { useNavigate } from "react-router-dom";
 
 function Topbar({ onMenu }) {
@@ -301,6 +302,7 @@ function Topbar({ onMenu }) {
           )}
         </div>
 
+        <ThemeToggle />
         <UserMenu user={user} />
       </div>
     </div>

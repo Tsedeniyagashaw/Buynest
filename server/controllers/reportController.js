@@ -28,6 +28,7 @@ const adminReport = report(async (req, range) => {
   return {
     ...summary(lines, range),
     topSellers: groupBy(lines, "seller", "sellerName"),
+    topProducts: groupBy(lines, "productId", "product"),
     lines: lines.map((l) => ({ ...publicLine(l), seller: l.sellerName })),
   };
 });

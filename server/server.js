@@ -4,6 +4,8 @@ const cors = require("cors");
 const helmet = require("helmet");
 const Product = require("./models/Product");
 require("dotenv").config();
+const { webhook } = require("./controllers/paymentController");
+const { startOrderExpiry } = require("./utils/expireOrders");
 
 
 const productRoutes = require("./routes/productRoutes");
@@ -27,6 +29,8 @@ if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PRO
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+// Before express.json(): the signature is checked against the exact bytes Chapa sent.
+app.post("/api/payments/chapa/webhook", express.raw({ type: "application/json" }), webhook);
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
@@ -49,6 +53,7 @@ mongoose
         console.log("MongoDB connected");
         // Give products created before stock tracking a starting quantity.
         await Product.updateMany({ stock: { $exists: false } }, { $set: { stock: 10 } });
+        startOrderExpiry();
     })
     .catch((err) => console.log(err));
 

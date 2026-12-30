@@ -3,6 +3,7 @@ import API from "../../services/api";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, XAxis, YAxis, CartesianGrid, BarChart, Bar, } from "recharts";
 import { FaUsers, FaBoxOpen, FaShoppingCart, FaUserShield, FaClock, } from "react-icons/fa";
 import AddAdminModal from "./AddAdmin";
+import { AdminInsights } from "../../components/Insights";
 
 function AdminHome() {
   const [stats, setStats] = useState(null);
@@ -189,6 +190,8 @@ function AdminHome() {
         </div>
 
       </div>
+
+      {stats?.orderStatus && <AdminInsights data={stats} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
 

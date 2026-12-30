@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { LayoutDashboard, Package, ShoppingBag, BarChart3, FileText, LogOut, ChevronDown, Store } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingBag, BarChart3, FileText, LogOut, ChevronDown, Store, CreditCard, Boxes, Star } from "lucide-react";
 import { useState, useEffect, useContext } from "react";
 import API from "../../services/api";
 
@@ -46,6 +46,9 @@ function SellerSidebar() {
     { to: "/seller", end: true, icon: LayoutDashboard, label: "Dashboard" },
     { to: "/seller/products", icon: Package, label: "Products" },
     { to: "/seller/orders", icon: ShoppingBag, label: "Orders" },
+    { to: "/seller/payments", icon: CreditCard, label: "Payments" },
+    { to: "/seller/inventory", icon: Boxes, label: "Inventory" },
+    { to: "/seller/reviews", icon: Star, label: "Reviews" },
     { to: "/seller/analytics", icon: BarChart3, label: "Analytics" },
     { to: "/seller/reports", icon: FileText, label: "Reports" },
   ];

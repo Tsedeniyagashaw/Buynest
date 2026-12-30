@@ -3,6 +3,16 @@ const Product = require("../models/Product");
 
 const isValidQuantity = (q) => Number.isInteger(q) && q >= 1;
 
+// The cart with product details, dropping items whose product has been deleted.
+const loadCart = async (userId) => {
+    const cart = await Cart.findOne({ user: userId }).populate("items.product");
+    if (cart?.items.some((item) => !item.product)) {
+        cart.items = cart.items.filter((item) => item.product);
+        await cart.save();
+    }
+    return cart;
+};
+
 const addToCart = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -44,9 +54,7 @@ const addToCart = async (req, res) => {
         }
         await cart.save();
 
-        const updatedCart = await Cart.findOne({
-    user: req.user.id
-}).populate("items.product");
+        const updatedCart = await loadCart(req.user.id);
 
         res.json(updatedCart);
     }
@@ -57,7 +65,7 @@ const addToCart = async (req, res) => {
 
 const getCart = async (req, res) => {
     try {
-        const cart = await Cart.findOne({ user: req.user.id }).populate("items.product");
+        const cart = await loadCart(req.user.id);
 
         if(!cart){
             return res.json({ items: []});
@@ -104,9 +112,7 @@ const updateCartItem = async (req, res) => {
         item.quantity = quantity;
 await cart.save();
 
-const updatedCart = await Cart.findOne({
-    user: req.user.id
-}).populate("items.product");
+const updatedCart = await loadCart(req.user.id);
 
 res.json(updatedCart);
     }
@@ -134,9 +140,7 @@ const removeFromCart = async (req, res) => {
         );
         await cart.save();
 
-       const updatedCart = await Cart.findOne({
-    user: req.user.id
-}).populate("items.product");
+       const updatedCart = await loadCart(req.user.id);
 
 res.json(updatedCart);
     }

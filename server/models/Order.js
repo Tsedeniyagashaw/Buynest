@@ -71,6 +71,9 @@ const orderSchema = new mongoose.Schema(
     // Every Chapa checkout started for this order.
     paymentAttempts: [{ _id: false, reference: String, checkoutUrl: String, expiresAt: Date }],
     paymentReference: String,
+    // Payments that need refunding, such as one made after the order was cancelled.
+    extraPayments: [String],
+    refundedPayments: [String], // those the admin has already refunded
     paidAt: Date,
 
     status: {

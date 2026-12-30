@@ -4,6 +4,7 @@ import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
 import { Search, Bell, User, ChevronDown, Settings, LogOut, HelpCircle, MessageSquare, X, CheckCircle, AlertCircle, ShoppingBag, Package, Truck } from "lucide-react";
 import UserMenu from "../../components/UserMenu";
+import ThemeToggle from "../../components/ThemeToggle";
 
 function SellerTopbar({ onMenu }) {
   const [user, setUser] = useState(null);
@@ -162,6 +163,8 @@ function SellerTopbar({ onMenu }) {
 
         <div className="flex items-center gap-2 md:gap-4">
           
+          <ThemeToggle />
+
           <div className="relative" ref={notificationRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
