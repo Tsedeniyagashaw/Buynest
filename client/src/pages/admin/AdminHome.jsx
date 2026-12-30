@@ -27,7 +27,7 @@ function AdminHome() {
       ]
     : [];
 
-  const COLORS = ["#111827", "#4B5563", "#9CA3AF", "#D1D5DB"];
+  const COLORS = ["var(--color-brand)", "#4B5563", "#9CA3AF", "#D1D5DB"];
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -79,7 +79,7 @@ function AdminHome() {
 
         <button
           onClick={() => setShowAddAdmin(true)}
-          className="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm transition-colors duration-200"
+          className="inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm transition-colors duration-200"
         >
           <span className="text-lg leading-none">+</span>
           Add Admin
@@ -105,7 +105,7 @@ function AdminHome() {
             </div>
           </div>
 
-          <div className="mt-4 h-1 w-10 bg-gray-900 rounded-full"></div>
+          <div className="mt-4 h-1 w-10 bg-brand rounded-full"></div>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
@@ -214,7 +214,7 @@ function AdminHome() {
                 <YAxis tick={{ fill: "#6B7280", fontSize: 12, }} axisLine={false} tickLine={false} />
 
                 <Tooltip contentStyle={{ backgroundColor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)", }} />
-                <Bar dataKey="value" fill="#111827" radius={[6, 6, 0, 0]} barSize={45} />
+                <Bar dataKey="value" fill="var(--color-brand)" radius={[6, 6, 0, 0]} barSize={45} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -160,7 +160,7 @@ function AdminOrders() {
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-3">
 
-                        <div className=" w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-semibold flex-shrink-0 ">
+                        <div className=" w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center text-xs font-semibold flex-shrink-0 ">
                           {`${order.user?.firstName?.[0] || ""}${order.user?.lastName?.[0] || ""}`
                             .toUpperCase() || "U"}
                         </div>

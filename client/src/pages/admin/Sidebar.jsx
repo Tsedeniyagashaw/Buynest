@@ -7,7 +7,7 @@ function Sidebar() {
 
   const linkClass = ({ isActive }) =>
     isActive
-      ? "flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-900 text-white shadow-lg shadow-gray-900/20 transition-all duration-200 group"
+      ? "flex items-center gap-3 px-4 py-3 rounded-xl bg-brand text-white shadow-lg shadow-gray-900/20 transition-all duration-200 group"
       : "flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all duration-200 group";
 
   const iconClass = ({ isActive }) =>
@@ -75,7 +75,7 @@ function Sidebar() {
       </button>
 
       <div className="flex items-center gap-3 px-4 py-6 border-b border-gray-100">
-        <div className="w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center shadow-lg shadow-gray-900/20 flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-lg shadow-gray-900/20 flex-shrink-0">
           <ShieldCheck className="w-5 h-5 text-white" />
         </div>
 

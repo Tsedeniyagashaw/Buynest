@@ -90,7 +90,7 @@ function Profile() {
             </label>
 
             <input type="text" value={user.firstName} onChange={(e)=> setUser({ ...user, firstName:e.target.value }) }
-                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-gray-900 outline-none"
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand outline-none"
             />
 
         </div>
@@ -109,7 +109,7 @@ function Profile() {
                         middleName:e.target.value
                     })
                 }
-                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-gray-900 outline-none"
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand outline-none"
             />
 
         </div>
@@ -129,7 +129,7 @@ function Profile() {
                         lastName:e.target.value
                     })
                 }
-                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-gray-900 outline-none"
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand outline-none"
             />
 
         </div>
@@ -149,7 +149,7 @@ function Profile() {
                         email:e.target.value
                     })
                 }
-                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-gray-900 outline-none"
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand outline-none"
             />
 
         </div>
@@ -171,7 +171,7 @@ function Profile() {
                         phoneNumber:e.target.value
                     })
                 }
-                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-gray-900 outline-none"
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand outline-none"
             />
 
         </div>
@@ -207,7 +207,7 @@ function Profile() {
 
     <div className="mt-8 flex justify-end">
 
-       <button onClick={updateProfile} className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-3 rounded-lg font-medium" >
+       <button onClick={updateProfile} className="bg-brand hover:bg-brand-dark text-white px-6 py-3 rounded-lg font-medium" >
     Save Changes
 </button>
 

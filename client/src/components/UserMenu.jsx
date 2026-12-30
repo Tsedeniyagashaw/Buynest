@@ -46,7 +46,7 @@ function UserMenu({ user }) {
 
   if (!user) {
     return (
-      <Link to="/login" className="flex items-center gap-1.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 px-2 py-1 rounded-lg hover:bg-gray-50 transition-colors" >
+      <Link to="/login" className="flex items-center gap-1.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand px-2 py-1 rounded-lg hover:bg-gray-50 transition-colors" >
         <div className="w-9 h-9 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-semibold text-sm">
           <FiUser className="w-5 h-5" />
         </div>
@@ -59,7 +59,7 @@ function UserMenu({ user }) {
     <>
       <div className="relative inline-block" ref={menuRef}>
         <button onClick={() => setOpen(!open)}
-          className="flex items-center gap-1 group focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 px-1 py-1 rounded-lg hover:bg-gray-50 transition-colors"
+          className="flex items-center gap-1 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand px-1 py-1 rounded-lg hover:bg-gray-50 transition-colors"
           aria-expanded={open} aria-haspopup="true">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-800 text-white flex items-center justify-center font-semibold text-xs sm:text-sm hover:shadow-lg transition-all duration-300 group-hover:scale-105">
             {getInitials(user?.firstName, user?.lastName)}

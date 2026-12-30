@@ -157,7 +157,7 @@ function Cart() {
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
           </label>
         ))}
-        <button disabled={placing} className="w-full rounded-xl bg-gray-900 py-3 font-medium text-white disabled:opacity-50">{placing ? "Placing order…" : "Place order"}</button>
+        <button disabled={placing} className="w-full rounded-xl bg-brand py-3 font-medium text-white disabled:opacity-50">{placing ? "Placing order…" : "Place order"}</button>
         <p className="text-center text-xs text-gray-500">You pay on the Orders page. This is a test shop, so no real money is charged.</p>
       </form>
     </div>

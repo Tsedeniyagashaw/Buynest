@@ -177,7 +177,7 @@ function Users() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
 
-                        <div className=" w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-semibold flex-shrink-0 ">
+                        <div className=" w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center text-xs font-semibold flex-shrink-0 ">
                           {`${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || "U"}
                         </div>
 
@@ -197,7 +197,7 @@ function Users() {
                     <td className="px-6 py-4">
                       <span
                         className={` inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border
-                          ${ user.role === "admin" ? "bg-gray-900 text-white border-gray-900" : user.role === "seller" ? "bg-gray-100 text-gray-700 border-gray-200" : "bg-gray-50 text-gray-600 border-gray-200" } `}
+                          ${ user.role === "admin" ? "bg-brand text-white border-gray-900" : user.role === "seller" ? "bg-gray-100 text-gray-700 border-gray-200" : "bg-gray-50 text-gray-600 border-gray-200" } `}
                       >
                         {user.role}
                       </span>

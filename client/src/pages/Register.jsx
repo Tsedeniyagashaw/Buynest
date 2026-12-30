@@ -90,7 +90,7 @@ function Register() {
                 value={form.firstName}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
               />
             </div>
 
@@ -105,7 +105,7 @@ function Register() {
                 value={form.lastName}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
               />
             </div>
           </div>
@@ -123,7 +123,7 @@ function Register() {
               placeholder="Middle Name"
               value={form.middleName}
               onChange={handleChange}
-              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </div>
 
@@ -139,7 +139,7 @@ function Register() {
               value={form.email}
               onChange={handleChange}
               required
-              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </div>
 
@@ -155,7 +155,7 @@ function Register() {
               value={form.phoneNumber}
               onChange={handleChange}
               required
-              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </div>
 
@@ -172,7 +172,7 @@ function Register() {
               onChange={handleChange}
               required
               minLength="6"
-              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
 
             <p className="mt-1.5 text-xs text-gray-400">
@@ -189,7 +189,7 @@ function Register() {
               name="role"
               value={form.role}
               onChange={handleChange}
-              className="w-full cursor-pointer rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+              className="w-full cursor-pointer rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand"
             >
               <option value="buyer">Buyer</option>
               <option value="seller">Seller</option>
@@ -199,7 +199,7 @@ function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gray-900 px-4 py-3 font-semibold text-white transition hover:bg-gray-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-brand px-4 py-3 font-semibold text-white transition hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <span className="flex items-center justify-center">

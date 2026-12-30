@@ -211,7 +211,7 @@ function Topbar({ onMenu }) {
                 //search
               }
             }}
-            className=" w-full bg-gray-50 border border-gray-200 pl-10 pr-4 py-2.5 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-gray-900/10 "
+            className=" w-full bg-gray-50 border border-gray-200 pl-10 pr-4 py-2.5 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:bg-white focus:border-gray-400 focus:ring-2 focus:ring-brand/10 "
             placeholder="Search..."
           />
         </div>
@@ -286,7 +286,7 @@ function Topbar({ onMenu }) {
 
                           {!notification.isRead && (
                             <span
-                              className=" w-2 h-2 bg-gray-900 rounded-full  flex-shrink-0
+                              className=" w-2 h-2 bg-brand rounded-full  flex-shrink-0
                               mt-2"
                             />
                           )}

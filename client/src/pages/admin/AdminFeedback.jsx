@@ -131,7 +131,7 @@ function AdminFeedback() {
                             w-9
                             h-9
                             rounded-full
-                            bg-gray-900
+                            bg-brand
                             text-white
                             flex
                             items-center
@@ -228,7 +228,7 @@ function AdminFeedback() {
             <div className="mt-6 flex flex-wrap justify-end gap-2">
               <button onClick={() => setSelected(null)} className="rounded-lg border border-gray-200 px-4 py-2 text-sm">Close</button>
               {selected.status === "new" && <button onClick={() => setStatus("reviewed")} className="rounded-lg border border-gray-200 px-4 py-2 text-sm">Mark reviewed</button>}
-              {selected.status !== "resolved" && <button onClick={() => setStatus("resolved")} className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white">Mark resolved</button>}
+              {selected.status !== "resolved" && <button onClick={() => setStatus("resolved")} className="rounded-lg bg-brand px-4 py-2 text-sm text-white">Mark resolved</button>}
             </div>
           </div>
         </div>

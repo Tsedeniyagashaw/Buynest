@@ -66,7 +66,7 @@ function AboutUs() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero */}
-      <section className="bg-gray-900 px-4 py-20 text-white md:py-28">
+      <section className="bg-brand px-4 py-20 text-white md:py-28">
         <div className="mx-auto max-w-4xl text-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-sm">
             <span className="relative flex h-2 w-2">
@@ -97,7 +97,7 @@ function AboutUs() {
               className="group p-5 text-center transition hover:bg-gray-50 md:p-6"
             >
               <div className="mb-3 flex justify-center">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 transition group-hover:bg-gray-900">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 transition group-hover:bg-brand">
                   <stat.icon className="h-5 w-5 text-gray-700 transition group-hover:text-white" />
                 </div>
               </div>
@@ -126,7 +126,7 @@ function AboutUs() {
               Our Story
             </h2>
 
-            <div className="mt-4 h-1 w-16 rounded-full bg-gray-900" />
+            <div className="mt-4 h-1 w-16 rounded-full bg-brand" />
 
             <p className="mt-6 leading-relaxed text-gray-600">
               Founded in 2024, BuyNest was born from a simple idea: make
@@ -205,7 +205,7 @@ function AboutUs() {
                 key={index}
                 className="group rounded-2xl border border-gray-200 bg-gray-50 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:bg-white hover:shadow-md"
               >
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm transition group-hover:bg-gray-900">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm transition group-hover:bg-brand">
                   <value.icon className="h-6 w-6 text-gray-700 transition group-hover:text-white" />
                 </div>
 
@@ -263,7 +263,7 @@ function AboutUs() {
 
       {/* CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gray-900 px-6 py-12 text-center sm:px-12">
+        <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-12 text-center sm:px-12">
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
           <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
 

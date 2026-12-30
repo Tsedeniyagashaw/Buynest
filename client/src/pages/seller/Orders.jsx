@@ -279,7 +279,7 @@ function SellerOrders() {
                           {order.status === "paid" && (
                           <button
                             onClick={() => updateStatus(order._id, "shipped")}
-                            className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white"
+                            className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white"
                           >
                             Mark as shipped
                           </button>

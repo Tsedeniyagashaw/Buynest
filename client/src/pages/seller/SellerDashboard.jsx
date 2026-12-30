@@ -180,7 +180,7 @@ function SellerDashboard() {
                                         <Line
                                             type="monotone"
                                             dataKey="sales"
-                                            stroke="#111827"
+                                            stroke="var(--color-brand)"
                                             strokeWidth={2}
                                             dot={false}
                                             activeDot={{
@@ -250,7 +250,7 @@ function SellerDashboard() {
 
                                     <div className="h-1.5 bg-gray-100 rounded-full mt-3 overflow-hidden">
                                         <div
-                                            className="h-full bg-gray-900 rounded-full"
+                                            className="h-full bg-brand rounded-full"
                                             style={{
                                                 width: `${
                                                     (stats.orderStatus

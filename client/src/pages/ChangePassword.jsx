@@ -112,7 +112,7 @@ className="w-full border p-3 rounded mb-4"
 
 <button
 onClick={submit}
-className="bg-gray-900 text-white px-5 py-3 rounded"
+className="bg-brand text-white px-5 py-3 rounded"
 >
 Change Password
 </button>

@@ -25,3 +25,29 @@ html.dark img[alt="BuyNest"] { filter: invert(1); }
     @apply w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-gray-400 focus:ring-2 focus:ring-gray-100;
   }
 }
+
+/* theme:start */
+@theme {
+  --color-brand: #404040;
+  --color-brand-dark: #262626;
+  --color-brand-light: #f5f5f5;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f5f5f5;
+  --color-gray-200: #e5e5e5;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #737373;
+  --color-gray-600: #525252;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+  --color-gray-950: #0a0a0a;
+}
+html.dark .bg-brand-light { background-color: #222; }
+/* theme:end */
+
+/* Dark mode: clearer product cards and buttons */
+html.dark .group.bg-white { background-color: #1f1f1f; border-color: #525252; }
+html.dark .group.bg-white:hover { border-color: #a3a3a3; }
+html.dark .bg-brand { background-color: #e5e5e5; color: #171717; }
+html.dark .hover\:bg-brand-dark:hover { background-color: #fff; }

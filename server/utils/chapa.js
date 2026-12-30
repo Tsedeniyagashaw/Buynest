@@ -29,6 +29,11 @@ const internationalPhone = (phone = "") => {
   return match ? `+251${match[1]}` : undefined;
 };
 
+const returnUrl = () => {
+  const client = (process.env.CLIENT_URL || "").replace(/\/$/, "");
+  return process.env.CHAPA_RETURN_URL || (client.startsWith("https://") ? `${client}/orders` : "");
+};
+
 const startCheckout = ({ reference, amount, customer, orderId }) => {
   const client = process.env.CLIENT_URL || "";
   return request("/payments/hosted", {
@@ -40,7 +45,7 @@ const startCheckout = ({ reference, amount, customer, orderId }) => {
       merchant_reference: reference,
       customer: { ...customer, phone_number: internationalPhone(customer.phone_number) },
       // Chapa only accepts an HTTPS return address, so it is left out on localhost.
-      ...(client.startsWith("https://") && { return_url: `${client.replace(/\/$/, "")}/orders` }),
+      ...(returnUrl() && { return_url: returnUrl() }),
       meta: { order_id: orderId },
     }),
   });
@@ -48,4 +53,4 @@ const startCheckout = ({ reference, amount, customer, orderId }) => {
 
 const verify = (reference) => request(`/payments/${encodeURIComponent(reference)}/verify`);
 
-module.exports = { isEnabled, startCheckout, verify, internationalPhone };
+module.exports = { returnUrl, isEnabled, startCheckout, verify, internationalPhone };

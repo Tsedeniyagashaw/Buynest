@@ -66,16 +66,22 @@ function Products() {
       <div className="mx-auto max-w-7xl px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-2xl font-bold text-gray-900">Products ({shown.length})</h1>
-          <select aria-label="Category" value={category} onChange={(e) => setParams(e.target.value ? { category: e.target.value } : {})} className={select}>
-            <option value="">All categories</option>
-            {categories.map((c) => <option key={c}>{c}</option>)}
-          </select>
           <select aria-label="Sort by price" value={sort} onChange={(e) => setSort(e.target.value)} className={select}>
             <option value="">Sort</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
           </select>
         </div>
+
+        <nav aria-label="Categories" className="mb-6 flex flex-wrap gap-2">
+          {["", ...categories].map((c) => (
+            <button key={c || "all"} type="button" aria-pressed={category === c}
+              onClick={() => setParams(c ? { category: c } : {}, { replace: true })}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm ${category === c ? "border-brand bg-brand text-white" : "border-gray-300 bg-white text-gray-700 hover:border-gray-900"}`}>
+              {c || "All"}
+            </button>
+          ))}
+        </nav>
 
         {shown.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">

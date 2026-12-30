@@ -13,7 +13,7 @@ function Navbar({ menuOpen, setMenuOpen }) {
     return `
       flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
       ${isActive 
-        ? 'bg-gray-900 text-white' 
+        ? 'bg-brand text-white' 
         : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
       }
     `;
@@ -21,9 +21,9 @@ function Navbar({ menuOpen, setMenuOpen }) {
 
 const navItems = [
   { path: '/', label: 'Home', icon: FiHome },
-  { path: '/product', label: 'Products', icon: FiPackage },
+  { path: '/product', label: 'Shop', icon: FiPackage },
   { path: '/cart', label: 'Cart', icon: FiShoppingCart },
-  { path: '/orders', label: 'Orders', icon: FiClipboard },
+  { path: '/orders', label: 'My orders', icon: FiClipboard },
   { path: '/wishlist', label: 'Wishlist', icon: FiHeart },
 ];
 
@@ -38,7 +38,7 @@ const navItems = [
       `}>
         <div className="flex items-center justify-between p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center">
               {token ? (
                 <img 
                   src={user?.profileImage || profile} 

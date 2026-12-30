@@ -20,14 +20,14 @@ function Home() {
 
   return (
     <PageContainer>
-      <section className="rounded-md bg-gray-100 px-6 py-6 sm:px-10">
+      <section className="rounded-md bg-brand-light px-6 py-6 sm:px-10">
         <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Find what you need at BuyNest</h1>
         <p className="mt-3 max-w-lg text-gray-600">Search in your own words, or ask the shopping assistant.</p>
-        <Link to="/product" className="mt-4 inline-block rounded-lg bg-gray-900 px-6 py-3 text-sm font-medium text-white">Browse products</Link>
+        <Link to="/product" className="mt-4 inline-block rounded-lg bg-brand px-6 py-3 text-sm font-medium text-white">Browse products</Link>
       </section>
-      <nav aria-label="Categories" className="mt-4 flex gap-2 overflow-x-auto pb-1">
+      <nav aria-label="Categories" className="mt-4 flex flex-wrap gap-2">
         {CATEGORIES.map((name) => (
-          <Link key={name} to={categoryPath(name)} className="shrink-0 rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:border-gray-900">{name}</Link>
+          <Link key={name} to={categoryPath(name)} className="shrink-0 rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-700 hover:border-brand">{name}</Link>
         ))}
       </nav>
       <h2 className="mb-4 mt-6 text-xl font-bold text-gray-900">New arrivals</h2>

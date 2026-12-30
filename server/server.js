@@ -52,6 +52,9 @@ mongoose
     })
     .catch((err) => console.log(err));
 
+// Chapa needs an https return address. This sends the buyer on to the shop, even on localhost.
+app.get("/payment-return", (req, res) => res.redirect(`${process.env.CLIENT_URL || "http://localhost:5173"}/orders`));
+
 app.get("/", (req, res) => {
     res.send("Api connected");
 });

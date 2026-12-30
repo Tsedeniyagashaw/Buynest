@@ -8,10 +8,23 @@ const fail = (res, error) => {
   res.status(502).json({ message: "The payment service is not available right now. Please try again." });
 };
 
-// Chapa's docs say the verified amount is in cents, but their example looks like birr,
-// so either is accepted. We set the amount ourselves, so the buyer cannot change it.
-const amountMatches = (amount, total) =>
-  [Math.round(total * 100), total].includes(Number(amount));
+// Chapa reports cents, including its service fee when the buyer pays it (2.5% in our tests).
+// Accept the order total plus up to 3% fee, and never less than the total.
+const amountMatches = (amount, total) => {
+  const cents = Math.round(total * 100);
+  return Number(amount) >= cents && Number(amount) <= Math.round(cents * 1.03);
+};
+
+// Look up by our reference first, then by Chapa's own (the end of the checkout URL).
+const lookUp = async (attempt) => {
+  try {
+    return await chapa.verify(attempt.reference);
+  } catch (error) {
+    const chapaRef = attempt.checkoutUrl?.split("?")[0].split("/").filter(Boolean).pop();
+    if (error.status !== 404 || !chapaRef) throw error;
+    return chapa.verify(chapaRef);
+  }
+};
 
 // Ask Chapa about every checkout started for this order and mark it paid if one succeeded.
 const settle = async (order) => {
@@ -19,12 +32,16 @@ const settle = async (order) => {
   for (const attempt of order.paymentAttempts) {
     let payment;
     try {
-      payment = await chapa.verify(attempt.reference);
+      payment = await lookUp(attempt);
     } catch (error) {
-      if (error.status === 404) continue;
+      if (error.status === 404) {
+        console.log(`Chapa has no payment for ${attempt.reference}`);
+        continue;
+      }
       throw error;
     }
     status = String(payment.status).toUpperCase();
+    console.log(`Chapa ${attempt.reference}: ${status}, ${payment.currency} ${payment.amount}`);
     if (status !== "SUCCESS") continue;
 
     if (payment.currency !== "ETB" || !amountMatches(payment.amount, order.totalPrice) ||
@@ -44,7 +61,7 @@ const settle = async (order) => {
 
 const findMine = (req) => Order.findOne({ _id: req.params.id, user: req.user.id });
 
-const paymentConfig = (req, res) => res.json({ provider: chapa.isEnabled() ? "chapa" : "demo" });
+const paymentConfig = (req, res) => res.json({ provider: chapa.isEnabled() ? "chapa" : "demo", returns: Boolean(chapa.returnUrl()) });
 
 // Without a Chapa key the shop keeps its demo payment.
 const pay = (demoPay) => async (req, res) => {

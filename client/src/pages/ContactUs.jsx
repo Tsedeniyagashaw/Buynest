@@ -84,7 +84,7 @@ function ContactUs() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="relative overflow-hidden bg-gray-900 py-16 md:py-20">
+      <div className="relative overflow-hidden bg-brand py-16 md:py-20">
         <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
         <div className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
 
@@ -190,7 +190,7 @@ function ContactUs() {
                     onChange={handleChange}
                     required
                     placeholder="John Doe"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10"
                   />
                 </div>
 
@@ -206,7 +206,7 @@ function ContactUs() {
                     onChange={handleChange}
                     required
                     placeholder="john@example.com"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10"
                   />
                 </div>
 
@@ -222,7 +222,7 @@ function ContactUs() {
                     onChange={handleChange}
                     required
                     placeholder="Order Inquiry"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10"
                   />
                 </div>
 
@@ -238,14 +238,14 @@ function ContactUs() {
                     required
                     rows="5"
                     placeholder="Your message here..."
-                    className="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10"
+                    className="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-3.5 font-semibold text-white shadow-sm transition-all duration-200 hover:bg-gray-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading ? (
                     <>
@@ -284,7 +284,7 @@ function ContactUs() {
               href="https://www.google.com/maps/dir/?api=1&destination=Bole%2C+Addis+Ababa%2C+Ethiopia"
               target="_blank"
               rel="noreferrer"
-              className="rounded-xl bg-gray-900 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-gray-800"
+              className="rounded-xl bg-brand px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-brand-dark"
             >
               Get directions
             </a>

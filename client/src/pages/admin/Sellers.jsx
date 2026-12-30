@@ -148,7 +148,7 @@ function Sellers() {
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-3">
 
-                        <div className=" w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-semibold flex-shrink-0 ">
+                        <div className=" w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center text-xs font-semibold flex-shrink-0 ">
                           {`${seller.firstName?.[0] || ""}${seller.lastName?.[0] || ""}`
                             .toUpperCase() || "S"}
                         </div>

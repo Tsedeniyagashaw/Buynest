@@ -80,7 +80,7 @@ function Reports({ role }) {
       <form className="flex flex-wrap items-end gap-3 text-sm text-gray-700" onSubmit={(e) => { e.preventDefault(); setRange({ ...dates }); }}>
         <label>From<input type="date" required max={dates.to} value={dates.from} onChange={(e) => setDates({ ...dates, from: e.target.value })} className={input} /></label>
         <label>To<input type="date" required min={dates.from} value={dates.to} onChange={(e) => setDates({ ...dates, to: e.target.value })} className={input} /></label>
-        <button className="rounded-lg bg-gray-900 px-4 py-2 font-medium text-white">Show report</button>
+        <button className="rounded-lg bg-brand px-4 py-2 font-medium text-white">Show report</button>
         <button type="button" disabled={loading || !report?.lines.length} onClick={() => downloadCsv(report, isAdmin)}
           className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium disabled:opacity-40">Download CSV</button>
       </form>
@@ -104,7 +104,7 @@ function Reports({ role }) {
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} width={70} />
                 <Tooltip formatter={(value) => [etb(value), "Sales"]} />
-                <Bar dataKey="sales" fill="#111827" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+                <Bar dataKey="sales" fill="var(--color-brand)" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </section>

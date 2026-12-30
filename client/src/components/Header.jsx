@@ -1,8 +1,8 @@
 import ThemeToggle from "./ThemeToggle";
 import logo from "../assets/logo.png";
 import logosm from "../assets/logosm.png";
-import { FiShoppingCart, FiMenu } from "react-icons/fi";
-import { Link, useNavigate } from "react-router-dom";
+import { FiShoppingCart, FiMenu, FiHeart, FiSearch } from "react-icons/fi";
+import { Link, useNavigate, NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import API from "../services/api";
 import UserMenu from "./UserMenu";
@@ -137,8 +137,12 @@ function Header({ onMenuToggle, menuOpen }) {
           <img src={logosm} alt="BuyNest" className="h-8 object-contain lg:hidden" />
           <img src={logo} alt="BuyNest" className="hidden h-12 object-contain lg:block" />
         </Link>
-        <div className="order-last w-full md:order-none md:w-auto md:flex-1">
-          <input
+        <div className="order-last w-full md:order-none md:w-auto md:flex-1 md:px-6 lg:px-19">
+          <div className="relative">
+            <button type="button" aria-label="Search" onClick={() => handleSearch({ key: "Enter" })} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black">
+              <FiSearch />
+            </button>
+            <input
             type="search"
             enterKeyHint="search"
             value={query}
@@ -146,16 +150,24 @@ function Header({ onMenuToggle, menuOpen }) {
             onKeyDown={handleSearch}
             placeholder="Try “cheap laptop under 1000”"
             aria-label="Search products"
-            className="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-gray-900"
+            className="w-full rounded-xl border border-gray-300 py-2 pl-10 pr-4 text-sm outline-none focus:border-brand"
           />
+          </div>
         </div>
         <nav className="flex items-center gap-4 text-sm font-medium text-gray-700">
-          <Link to="/product" className="hidden hover:text-black md:block">Products</Link>
-          <Link to="/orders" className="hidden hover:text-black md:block">Orders</Link>
-          <Link to="/wishlist" className="hidden hover:text-black md:block">Wishlist</Link>
-          <Link to="/cart" className="flex items-center gap-1 hover:text-black">
-            <FiShoppingCart className="text-lg" /> Cart{cartCount > 0 && ` (${cartCount})`}
-          </Link>
+          <NavLink to="/product" className={({ isActive }) => `hidden border-b-2 py-1 hover:text-black md:block ${isActive ? "border-brand text-gray-900" : "border-transparent"}`}>Shop</NavLink>
+          <NavLink to="/orders" className={({ isActive }) => `hidden border-b-2 py-1 hover:text-black md:block ${isActive ? "border-brand text-gray-900" : "border-transparent"}`}>My orders</NavLink>
+          <NavLink to="/wishlist" aria-label="Wishlist" title="Wishlist" className={({ isActive }) => `hidden p-1 hover:text-black md:block border-b-2 ${isActive ? "border-brand" : "border-transparent"}`}>
+            <FiHeart className="text-xl" />
+          </NavLink>
+          <NavLink to="/cart" aria-label={`Cart, ${cartCount} items`} title="Cart" className={({ isActive }) => `relative p-1 hover:text-black block border-b-2 ${isActive ? "border-brand" : "border-transparent"}`}>
+            <FiShoppingCart className="text-xl" />
+            {cartCount > 0 && (
+              <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </NavLink>
           <ThemeToggle />
           <UserMenu user={user} />
         </nav>
