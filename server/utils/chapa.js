@@ -67,4 +67,15 @@ const refund = (paymentReference) => {
 
 const verifyRefund = (reference) => request(`/refunds/${encodeURIComponent(reference)}/verify`);
 
-module.exports = { refund, verifyRefund, returnUrl, isEnabled, startCheckout, verify, internationalPhone };
+const payout = ({ reference, amount, account }) => request("/payouts", {
+  method: "POST",
+  headers: { "Idempotency-Key": reference },
+  body: JSON.stringify({
+    amount: Math.round(amount * 100), currency: "ETB", merchant_reference: reference, reason: "BuyNest earnings",
+    account: { account_number: account.account_number, account_name: account.account_name, bank_slug: "telebirr" },
+  }),
+});
+
+const verifyPayout = (reference) => request(`/payouts/${encodeURIComponent(reference)}/verify`);
+
+module.exports = { payout, verifyPayout, refund, verifyRefund, returnUrl, isEnabled, startCheckout, verify, internationalPhone };

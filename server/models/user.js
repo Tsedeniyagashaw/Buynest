@@ -40,6 +40,7 @@ const userSchema = new mongoose.Schema(
             enum: ["buyer", "seller", "admin", "deliverer"],
             default: "buyer"
         },
+        payout: { account: String, name: String, paused: Boolean },
         zone: String,
         available: { type: Boolean, default: false },
         isApproved:{

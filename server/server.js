@@ -26,6 +26,12 @@ const newsletterRoutes = require("./routes/newsletterRoutes");
 const deliveryRoutes = require("./routes/deliveryRoutes");
 const { startAssignment } = require("./utils/assign");
 
+const earningRoutes = require("./routes/earningRoutes");
+const { startEarnings } = require("./utils/earnings");
+
+const payoutRoutes = require("./routes/payoutRoutes");
+const { startPayouts } = require("./utils/payouts");
+
 const app = express();
 
 // Behind a hosting proxy, set TRUST_PROXY=1 so rate limits see each visitor's own IP.
@@ -38,6 +44,8 @@ app.post("/api/payments/chapa/webhook", express.raw({ type: "application/json" }
 app.use(express.json());
 
 app.use("/api/deliveries", deliveryRoutes);
+app.use("/api/earnings", earningRoutes);
+app.use("/api/payouts", payoutRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
@@ -61,6 +69,8 @@ mongoose
         startOrderExpiry();
         startRefunds();
         startAssignment();
+        startEarnings();
+        startPayouts();
     })
     .catch((err) => console.log(err));
 

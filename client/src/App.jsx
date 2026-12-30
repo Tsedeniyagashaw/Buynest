@@ -1,4 +1,4 @@
-import { Routes, Route} from "react-router-dom"
+import { Routes, Route, Link} from "react-router-dom"
 import { Toaster } from "react-hot-toast"
 import Home from "./pages/Home"
 import ForgotPassword from "./pages/ForgotPassword"
@@ -34,6 +34,7 @@ import ProtectedRoute from "./pages/ProtectedRoute"
 import Reports from "./pages/Reports"
 import { AdminPayments, AdminInventory, AdminReviews, AdminSubscribers } from "./pages/admin/Monitor"
 import { SellerPayments, SellerInventory, SellerReviews } from "./pages/seller/Monitor"
+import Earnings from "./components/Earnings"
 import Deliverer from "./pages/Deliverer"
 import StorefrontRoute from "./pages/StorefrontRoute"
 
@@ -77,14 +78,17 @@ function App() {
   </Route>
 
      <Route path="/deliverer" element={<ProtectedRoute role="deliverer"><Deliverer /></ProtectedRoute>} />
+     <Route path="/deliverer/profile" element={<ProtectedRoute role="deliverer"><main className="mx-auto max-w-3xl p-4"><Link to="/deliverer" className="underline">Back to deliveries</Link><Profile /></main></ProtectedRoute>} />
      <Route path="/admin"  element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminHome />} />
         <Route path="users" element={<Users />} />
         <Route path="reports/:type?" element={<Reports key="admin" role="admin" />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="products" element={<AdminProducts />} />
-        <Route path="sellers" element={<Sellers />} />
+        <Route path="sellers" element={<Sellers key="seller" />} />
+        <Route path="deliverers" element={<Sellers key="deliverer" kind="deliverer" />} />
         <Route path="payments" element={<AdminPayments />} />
+        <Route path="earnings" element={<Earnings />} />
         <Route path="inventory" element={<AdminInventory />} />
         <Route path="reviews" element={<AdminReviews />} />
         <Route path="subscribers" element={<AdminSubscribers />} />
@@ -103,6 +107,7 @@ function App() {
     <Route path="orders" element={<SellerOrders />} />
     <Route path="analytics" element={<SellerAnalytics />} />
     <Route path="payments" element={<SellerPayments />} />
+    <Route path="earnings" element={<Earnings />} />
     <Route path="inventory" element={<SellerInventory />} />
     <Route path="reviews" element={<SellerReviews />} />
     <Route path="reports/:type?" element={<Reports key="seller" role="seller" />} />

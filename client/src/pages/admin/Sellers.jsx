@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
 
-function Sellers() {
+function Sellers({ kind = "seller" }) {
+  const Kind = kind === "seller" ? "Seller" : "Deliverer";
   const [sellers, setSellers] = useState([]);
   const [loading, setLoading] = useState(true);
   const { search } = useSearch();
@@ -20,7 +21,7 @@ function Sellers() {
           },
         });
 
-        setSellers(res.data);
+        setSellers(res.data.filter((s) => s.role === kind));
       } catch (error) {
         console.log(error.response?.data);
       } finally {
@@ -76,11 +77,11 @@ function Sellers() {
 
       <div className="mb-7">
         <h1 className="text-2xl font-bold text-gray-900">
-          Sellers
+          {Kind}s
         </h1>
 
         <p className="text-sm text-gray-500 mt-1">
-          Manage registered sellers and review their approval status.
+          Manage registered {kind}s and review their approval status.
         </p>
       </div>
 
@@ -89,7 +90,7 @@ function Sellers() {
           <span className="font-medium text-gray-700">
             {sellers.length}
           </span>{" "}
-          {sellers.length === 1 ? "seller" : "sellers"} registered
+          {sellers.length === 1 ? kind : `${kind}s`} registered
         </p>
       </div>
 
@@ -103,11 +104,11 @@ function Sellers() {
             </div>
 
             <h2 className="text-sm font-semibold text-gray-900">
-              No sellers found
+              No {kind}s found
             </h2>
 
             <p className="text-xs text-gray-400 mt-1">
-              Registered sellers will appear here.
+              Registered {kind}s will appear here.
             </p>
           </div>
         ) : (
@@ -118,7 +119,7 @@ function Sellers() {
                 <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
 
                   <th className="px-6 py-4 font-semibold">
-                    Seller
+                    {Kind}
                   </th>
 
                   <th className="px-6 py-4 font-semibold">
@@ -155,13 +156,12 @@ function Sellers() {
 
                         <div className="min-w-0">
                           <p className="font-medium text-gray-900">
-                            {seller.role === "deliverer" && <span className="mr-1 text-xs">[Deliverer]</span>}
                             {`${seller.firstName || ""} ${seller.lastName || ""}`.trim() ||
-                              "Unnamed seller"}
+                              `Unnamed ${kind}`}
                           </p>
 
                           <p className="text-xs text-gray-400 mt-0.5">
-                            Seller account
+                            {Kind} account
                           </p>
                         </div>
 
@@ -176,7 +176,7 @@ function Sellers() {
 
                     <td className="px-6 py-5">
                       <span className=" inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200 ">
-                        Seller
+                        {Kind}
                       </span>
                     </td>
 
@@ -202,7 +202,7 @@ function Sellers() {
                         className={` inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium border transition-colors duration-200
                           ${ seller.isApproved ? "text-red-600 bg-red-50 border-red-200 hover:bg-red-100" : "text-gray-900 bg-gray-100 border-gray-200 hover:bg-gray-200" }
                         `}
-                      > {seller.isApproved ? "Revoke Approval" : "Approve Seller"}
+                      > {seller.isApproved ? "Revoke Approval" : `Approve ${Kind}`}
                       </button>
 
                     </td>

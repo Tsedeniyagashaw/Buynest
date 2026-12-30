@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { reportTypes } from "../../utils/reportTypes";
-import { LayoutDashboard, Users, ShoppingBag, Package, Store, MessageSquare, FileText, ChevronDown, ShieldCheck, CreditCard, Boxes, Star, Mail, } from "lucide-react";
+import { LayoutDashboard, Users, ShoppingBag, Package, Store, Truck, MessageSquare, FileText, ChevronDown, ShieldCheck, CreditCard, Boxes, Star, Mail, } from "lucide-react";
 import { useState } from "react";
 
 function Sidebar() {
@@ -46,7 +46,9 @@ function Sidebar() {
       icon: Store,
       label: "Sellers",
     },
+    { to: "/admin/deliverers", icon: Truck, label: "Deliverers" },
     { to: "/admin/payments", icon: CreditCard, label: "Payments" },
+    { to: "/admin/earnings", icon: CreditCard, label: "Earnings" },
     { to: "/admin/inventory", icon: Boxes, label: "Inventory" },
     { to: "/admin/reviews", icon: Star, label: "Reviews" },
     { to: "/admin/subscribers", icon: Mail, label: "Subscribers" },

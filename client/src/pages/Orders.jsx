@@ -155,7 +155,7 @@ function Orders() {
           )}
           <DeliveryCode order={order} label="Give this code to the deliverer when your parcel arrives" />
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
-            <span className="mr-auto font-bold">Total ETB {order.totalPrice}</span>
+            <span className="mr-auto font-bold">Total ETB {order.totalPrice}{order.deliveryFee > 0 && <small className="block font-normal text-gray-500">includes ETB {order.deliveryFee} delivery</small>}</span>
             {order.status === "pending" && (
               <>
                 <button className={light} onClick={() => orderAction(order._id, "cancel")}>Cancel order</button>

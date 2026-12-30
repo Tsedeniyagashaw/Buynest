@@ -149,6 +149,7 @@ function Cart() {
       </p>
       <form onSubmit={handleCheckout} className="mt-6 space-y-3">
         <h2 className="text-lg font-bold text-gray-900">Delivery address</h2>
+        <p className="text-sm text-gray-500">A delivery fee per seller is added and shown before you pay.</p>
         <select required aria-label="Sub-city" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={address.subcity} onChange={(e) => setAddress({ ...address, subcity: e.target.value })}>
           <option value="">Choose your sub-city</option>
           {["Addis Ketema", "Akaky Kaliti", "Arada", "Bole", "Gullele", "Kirkos", "Kolfe Keranio", "Lemi Kura", "Lideta", "Nifas Silk-Lafto", "Yeka"].map((z) => <option key={z}>{z}</option>)}

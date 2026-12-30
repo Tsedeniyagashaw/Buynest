@@ -56,6 +56,8 @@ const orderSchema = new mongoose.Schema(
       },
     ],
 
+    deliveryFee: Number,
+
     totalPrice: {
       type: Number,
       required: true,

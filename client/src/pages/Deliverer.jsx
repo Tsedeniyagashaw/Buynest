@@ -1,5 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
+import Earnings from "../components/Earnings";
 import API from "../services/api";
 import { AuthContext } from "../context/AuthContext";
 
@@ -10,8 +12,9 @@ function Deliverer() {
   const { logout } = useContext(AuthContext);
   const [data, setData] = useState(null);
   const [codes, setCodes] = useState({});
+  const [failed, setFailed] = useState(false);
 
-  const load = () => API.get("/deliveries/me", auth()).then((res) => setData(res.data)).catch(() => {});
+  const load = () => API.get("/deliveries/me", auth()).then((res) => { setData(res.data); setFailed(false); }).catch(() => setFailed(true));
   useEffect(() => {
     load();
     const timer = setInterval(load, 30000);
@@ -23,12 +26,22 @@ function Deliverer() {
     catch (error) { toast.error(error.response?.data?.message || "Something went wrong"); }
   };
 
-  if (!data) return <p className="p-10 text-center">Loading…</p>;
-  const { me, zones, jobs } = data;
+  if (!data) return <p className="p-10 text-center">{failed ? "Can’t load your deliveries. Check that the server is running, then refresh." : "Loading…"}</p>;
+  const { me, zones, jobs, history = [], total = 0 } = data;
+  const stats = [["To pick up", jobs.filter((j) => j.status === "assigned").length], ["On the way", jobs.filter((j) => j.status === "picked_up").length], ["Delivered", total]];
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4">
-      <div className="flex justify-between"><h1 className="text-2xl font-bold">Deliveries</h1><button className={box} onClick={logout}>Sign out</button></div>
+      <header className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold">Deliveries</h1>
+          <p className="text-sm text-gray-500">{me.firstName} {me.lastName} · Deliverer</p>
+        </div>
+        <div className="flex gap-2"><Link className={box} to="/deliverer/profile">Profile</Link><button className={box} onClick={logout}>Sign out</button></div>
+      </header>
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {stats.map(([label, value]) => <div key={label} className="rounded-2xl border border-gray-200 p-3"><p className="text-2xl font-bold">{value}</p><p className="text-xs text-gray-500">{label}</p></div>)}
+      </div>
       {!me.isApproved && <p>Your account is waiting for admin approval.</p>}
       <div className="flex flex-wrap items-center gap-3">
         <select aria-label="Your sub-city" className={box} value={me.zone || ""} onChange={(e) => send(API.put("/deliveries/me", { zone: e.target.value }, auth()))}>
@@ -37,7 +50,7 @@ function Deliverer() {
         </select>
         <label className="text-sm"><input type="checkbox" checked={!!me.available} onChange={(e) => send(API.put("/deliveries/me", { available: e.target.checked }, auth()))} /> Available for jobs</label>
       </div>
-      {jobs.length === 0 && <p className="text-gray-500">No jobs right now.</p>}
+      {jobs.length === 0 && <p className="text-gray-500">{!me.zone || !me.available ? "Choose your sub-city and tick “Available” to get jobs." : "No jobs yet. A job appears when a seller taps “Ready for pickup”."}</p>}
       {jobs.map((job) => {
         const step = job.status === "assigned" ? "pickup" : "dropoff";
         const a = job.order?.shippingAddress || {};
@@ -55,6 +68,12 @@ function Deliverer() {
           </article>
         );
       })}
+      <h2 className="pt-2 font-bold">Recent deliveries</h2>
+      {history.length === 0 && <p className="text-sm text-gray-500">Completed deliveries will appear here.</p>}
+      <ul className="space-y-1 text-sm">
+        {history.map((d) => <li key={d._id}>{new Date(d.updatedAt).toLocaleDateString()} · {d.zone} · {d.order?.shippingAddress?.address}</li>)}
+      </ul>
+      <Earnings />
     </main>
   );
 }

@@ -9,6 +9,7 @@ const schema = new mongoose.Schema({
   pickupCode: String,
   dropoffCode: String,
   assignedAt: Date,
+  recorded: Boolean,
 }, { timestamps: true });
 schema.index({ order: 1, seller: 1 }, { unique: true });
 

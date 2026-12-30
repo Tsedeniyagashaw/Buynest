@@ -5,6 +5,7 @@ const Notification = require("../models/Notification");
 const { hiddenSellerIds } = require("../utils/sellers");
 const emails = require("../utils/orderEmails");
 const { refundOrder } = require("../utils/refunds");
+const { deliveryFee, recordEarnings } = require("../utils/earnings");
 const Delivery = require("../models/Delivery");
 const { assignWaiting } = require("../utils/assign");
 const zones = require("../utils/zones");
@@ -73,10 +74,12 @@ const createOrder = async (req, res) => {
       category: item.product.category || "",
       quantity: item.quantity,
     }));
+    // Each seller sends their own parcel, so each one has a delivery fee.
+    const fee = deliveryFee() * new Set(orderItems.map((i) => String(i.seller))).size;
     const totalPrice = Math.round(
-      orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) * 100) / 100;
+      (orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) + fee) * 100) / 100;
 
-    const order = await Order.create({ user: req.user.id, orderItems, totalPrice, shippingAddress });
+    const order = await Order.create({ user: req.user.id, orderItems, deliveryFee: fee, totalPrice, shippingAddress });
     reserved.length = 0;
 
     cart.items = [];
@@ -189,6 +192,7 @@ const confirmDelivery = async (req, res) => {
     }
     await advanceOrder(order._id);
     await Delivery.updateMany({ order: order._id, status: "picked_up" }, { status: "delivered" });
+    await recordEarnings(order._id).catch((error) => console.error("Earnings failed:", error.message));
     emails.emailBuyer(order, "delivered");
     res.json(await Order.findOne(mine));
   } catch (error) {

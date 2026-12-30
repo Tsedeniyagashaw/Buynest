@@ -8,6 +8,7 @@ const { authorizeRoles } = require("../middleware/roleMiddleware");
 const { advanceOrder } = require("../controllers/orderController");
 const emails = require("../utils/orderEmails");
 const { assignWaiting } = require("../utils/assign");
+const { recordEarnings } = require("../utils/earnings");
 const zones = require("../utils/zones");
 
 const handle = (work) => async (req, res) => {
@@ -30,10 +31,14 @@ router.get("/codes/:orderId", protect, handle(async (req, res) => {
 }));
 
 router.get("/me", deliverer, handle(async (req, res) => {
-  const me = await User.findById(req.user.id).select("zone available isApproved");
+  const me = await User.findById(req.user.id).select("firstName lastName zone available isApproved");
   const jobs = await Delivery.find({ deliverer: req.user.id, status: { $in: ["assigned", "picked_up"] } })
     .select("-pickupCode -dropoffCode").populate("seller", "firstName lastName phoneNumber").populate("order", "shippingAddress");
-  res.json({ me, zones, jobs: me.isApproved ? jobs : [] });
+  const done = { deliverer: req.user.id, status: "delivered" };
+  const history = await Delivery.find(done).sort({ updatedAt: -1 }).limit(20)
+    .select("zone updatedAt order").populate("order", "shippingAddress.address");
+  const total = await Delivery.countDocuments(done);
+  res.json({ me, zones, jobs: me.isApproved ? jobs : [], history, total });
 }));
 
 router.put("/me", deliverer, handle(async (req, res) => {
@@ -55,6 +60,7 @@ const enterCode = (from, to, codeField, itemStatus, event) => handle(async (req,
   if (!matchedCount) return res.status(409).json({ message: "This order was cancelled" });
   await Delivery.updateOne({ _id: job._id }, { status: to });
   await advanceOrder(job.order);
+  if (to === "delivered") await recordEarnings(job.order).catch((error) => console.error("Earnings failed:", error.message));
   emails.emailBuyer({ _id: job.order, user: job.buyer }, event);
   res.json({ message: "Confirmed" });
 });
