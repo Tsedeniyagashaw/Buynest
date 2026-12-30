@@ -32,6 +32,10 @@ const userSchema = new mongoose.Schema(
              default:null
         },
         googleId: String,
+        emailVerified: Boolean, // missing on accounts made before verification existed
+        verifyTokenHash: { type: String, select: false },
+        verifyTokenExpires: { type: Date, select: false },
+        verificationNote: String, // why the admin sent the documents back
         resetTokenHash: { type: String, select: false },
         resetTokenExpires: { type: Date, select: false },
         profileImage: String,

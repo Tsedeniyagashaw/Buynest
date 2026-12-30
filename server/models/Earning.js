@@ -3,7 +3,8 @@ const id = (ref) => ({ type: mongoose.Schema.Types.ObjectId, ref });
 
 const schema = new mongoose.Schema({
   user: id("User"), order: id("Order"),
-  kind: { type: String, enum: ["sale", "delivery"] },
+  kind: { type: String, enum: ["sale", "delivery", "return"] },
+  held: Boolean, // frozen while a return or dispute is open
   payout: { type: mongoose.Schema.Types.ObjectId, ref: "Payout" },
   amount: Number, commission: Number, availableAt: Date,
 }, { timestamps: true });

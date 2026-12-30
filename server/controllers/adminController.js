@@ -2,6 +2,9 @@ const User = require("../models/user");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const { insights } = require("../utils/dashboard");
+const { documentStatus } = require("../utils/documents");
+const { unverified } = require("../utils/emailVerification");
+const mailer = require("../utils/mailer");
 
 const getAllUsers = async (req, res) => {
     try {
@@ -56,10 +59,27 @@ const approveSeller = async (req, res) => {
             });
         }
 
+        const approving = req.body.isApproved && !seller.isApproved;
+        // New applicants need their papers. Restoring a revoked account does not.
+        if (approving && !seller.approvalRevoked) {
+            if (await unverified(seller._id)) {
+                return res.status(400).json({ message: "This person has not confirmed their email yet" });
+            }
+            const documents = await documentStatus(seller);
+            if (!documents.complete) {
+                const missing = documents.required.filter((k) => !documents.uploaded.includes(k));
+                return res.status(400).json({ message: `Missing documents: ${missing.join(", ").replaceAll("_", " ")}` });
+            }
+        }
+
         seller.approvalRevoked = !req.body.isApproved && (seller.isApproved || seller.approvalRevoked);
         seller.isApproved = req.body.isApproved;
 
         await seller.save();
+        if (approving) {
+            mailer.sendMail({ to: seller.email, subject: "Your BuyNest account is approved",
+                text: `You can now start: ${mailer.appUrl()}` }).catch((error) => console.error("Email failed:", error.message));
+        }
 
         res.json({
             message: seller.isApproved
@@ -226,7 +246,7 @@ const getAdminStats = async (req, res) => {
       User.countDocuments({ role: "seller", isApproved: false })
     ]);
 
-    const statuses = ["pending", "paid", "shipped", "delivered", "cancelled"];
+    const statuses = ["pending", "paid", "shipped", "delivered", "cancelled", "returned"];
     const [counts, recentOrders, refundsNeeded, shop] = await Promise.all([
       Promise.all(statuses.map((status) => Order.countDocuments({ status }))),
       Order.find().sort({ createdAt: -1 }).limit(5)

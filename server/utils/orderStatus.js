@@ -15,7 +15,8 @@ const sellerView = (order, sellerId) => {
   delete o.refunds;
   o.orderItems = o.orderItems.filter((i) => String(i.seller) === sellerId);
   const statuses = o.orderItems.map((i) => itemStatus(order, i));
-  o.status = statuses.every((s) => s === "delivered") ? "delivered"
+  o.status = statuses.every((s) => s === "refunded") ? "returned"
+    : statuses.every((s) => s === "delivered") ? "delivered"
     : statuses.every((s) => s === "shipped" || s === "delivered") ? "shipped"
     : statuses[0];
   o.totalPrice = Math.round(o.orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) * 100) / 100;

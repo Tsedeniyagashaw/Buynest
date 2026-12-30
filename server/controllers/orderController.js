@@ -9,7 +9,9 @@ const { deliveryFee, recordEarnings } = require("../utils/earnings");
 const Delivery = require("../models/Delivery");
 const { assignWaiting } = require("../utils/assign");
 const zones = require("../utils/zones");
+const { advanceOrder } = require("../utils/advanceOrder");
 const crypto = require("crypto");
+const { unverified } = require("../utils/emailVerification");
 const { FULFILLABLE, sellerView } = require("../utils/orderStatus");
 
 // Put reserved units back into stock.
@@ -32,6 +34,10 @@ const createOrder = async (req, res) => {
     const subcity = req.body.shippingAddress.subcity;
     if (!zones.includes(subcity)) return res.status(400).json({ message: "Choose your sub-city" });
     shippingAddress.subcity = subcity;
+
+    if (await unverified(req.user.id)) {
+      return res.status(403).json({ message: "Confirm your email before ordering. You can resend the link from your profile." });
+    }
 
     const cart = await Cart.findOne({ user: req.user.id })
       .populate("items.product", "name price seller category image isActive");
@@ -129,6 +135,29 @@ const payOrder = buyerTransition("pending", () => ({
 }));
 const cancelPending = buyerTransition("pending", () => ({ status: "cancelled" }));
 
+// Cancel a paid order that nobody has shipped, restock it and refund the buyer.
+const cancelPaid = async (found, filter) => {
+  // One atomic step, so it cannot cross with a seller marking it shipped.
+  const order = await Order.findOneAndUpdate(
+    { ...filter, status: "paid", "orderItems.fulfillment": { $exists: false } },
+    { status: "cancelled", ...(found.paymentReference && { $addToSet: { extraPayments: found.paymentReference } }) },
+    { returnDocument: "after" });
+  if (!order) return null;
+
+  await restock(order.orderItems);
+  await Delivery.deleteMany({ order: order._id });
+  await Notification.insertMany(order.orderItems.map((item) => ({
+    user: item.seller,
+    type: "order",
+    order: order._id,
+    message: `Order cancelled, do not ship "${item.name}"`,
+  })));
+  emails.emailBuyer(order, "cancelled");
+  // The scheduled job retries if this fails.
+  await refundOrder(order).catch((error) => console.error("Refund failed:", error.message));
+  return order;
+};
+
 // A paid order can be cancelled until any seller ships. The refund then starts by itself.
 const cancelOrder = async (req, res) => {
   try {
@@ -136,38 +165,12 @@ const cancelOrder = async (req, res) => {
     const found = await Order.findOne(mine);
     if (found?.status !== "paid") return cancelPending(req, res);
 
-    // One atomic step, so it cannot cross with a seller marking it shipped.
-    const order = await Order.findOneAndUpdate(
-      { ...mine, status: "paid", "orderItems.fulfillment": { $exists: false } },
-      { status: "cancelled", ...(found.paymentReference && { $addToSet: { extraPayments: found.paymentReference } }) },
-      { returnDocument: "after" });
+    const order = await cancelPaid(found, mine);
     if (!order) return res.status(400).json({ message: "This order has already been shipped" });
-
-    await restock(order.orderItems);
-    await Delivery.deleteMany({ order: order._id });
-    await Notification.insertMany(order.orderItems.map((item) => ({
-      user: item.seller,
-      type: "order",
-      order: order._id,
-      message: `Order cancelled, do not ship "${item.name}"`,
-    })));
-    emails.emailBuyer(order, "cancelled");
-    // The scheduled job retries if this fails.
-    await refundOrder(order).catch((error) => console.error("Refund failed:", error.message));
     res.json(await Order.findOne(mine));
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
-};
-
-// Move the whole order forward once every item has reached that stage.
-const advanceOrder = async (id) => {
-  await Order.updateOne(
-    { _id: id, status: "paid", orderItems: { $not: { $elemMatch: { fulfillment: { $nin: ["shipped", "delivered"] } } } } },
-    { status: "shipped" });
-  await Order.updateOne(
-    { _id: id, status: { $in: ["paid", "shipped"] }, orderItems: { $not: { $elemMatch: { fulfillment: { $ne: "delivered" } } } } },
-    { status: "delivered" });
 };
 
 // The buyer confirms every item that has been shipped so far.
@@ -243,6 +246,13 @@ const updateOrderStatus = async (req, res) => {
       { order: order._id, seller: req.user.id },
       { $setOnInsert: { buyer: order.user, zone: order.shippingAddress?.subcity, status: "waiting", pickupCode: code(), dropoffCode: code() } },
       { upsert: true });
+    // The order may have been cancelled while the job was being created.
+    const live = { _id: order._id, status: { $in: FULFILLABLE },
+      orderItems: { $not: { $elemMatch: { seller: req.user.id, fulfillment: "refunded" } } } };
+    if (!(await Order.exists(live))) {
+      await Delivery.deleteMany({ order: order._id, seller: req.user.id });
+      return res.status(409).json({ message: "This order was cancelled" });
+    }
     await assignWaiting();
 
     const updatedOrder = await Order.findById(order._id)
@@ -325,4 +335,4 @@ const getSellerAnalytics = async (req, res) => {
 };
 
 
-module.exports = { advanceOrder, restock, createOrder, getMyOrders, getSellerOrders, updateOrderStatus, getSellerAnalytics, payOrder, cancelOrder, confirmDelivery };
+module.exports = { cancelPaid, advanceOrder, restock, createOrder, getMyOrders, getSellerOrders, updateOrderStatus, getSellerAnalytics, payOrder, cancelOrder, confirmDelivery };

@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const rateLimit = require("express-rate-limit");
 const Delivery = require("../models/Delivery");
+const Return = require("../models/Return");
 const Order = require("../models/Order");
 const User = require("../models/user");
 const { protect } = require("../middleware/authMiddleware");
@@ -38,7 +39,10 @@ router.get("/me", deliverer, handle(async (req, res) => {
   const history = await Delivery.find(done).sort({ updatedAt: -1 }).limit(20)
     .select("zone updatedAt order").populate("order", "shippingAddress.address");
   const total = await Delivery.countDocuments(done);
-  res.json({ me, zones, jobs: me.isApproved ? jobs : [], history, total });
+  const returns = await Return.find({ deliverer: req.user.id, status: { $in: ["assigned", "picked_up"] } })
+    .select("status seller order").populate("seller", "firstName lastName phoneNumber").populate("order", "shippingAddress").lean();
+  const all = [...jobs, ...returns.map((r) => ({ ...r, isReturn: true }))];
+  res.json({ me, zones, jobs: me.isApproved ? all : [], history, total });
 }));
 
 router.put("/me", deliverer, handle(async (req, res) => {
@@ -58,7 +62,7 @@ const enterCode = (from, to, codeField, itemStatus, event) => handle(async (req,
     { $set: { "orderItems.$[i].fulfillment": itemStatus } },
     { arrayFilters: [{ "i.seller": job.seller }] });
   if (!matchedCount) return res.status(409).json({ message: "This order was cancelled" });
-  await Delivery.updateOne({ _id: job._id }, { status: to });
+  await Delivery.updateOne({ _id: job._id }, { status: to, ...(to === "picked_up" && { pickedUpAt: new Date() }) });
   await advanceOrder(job.order);
   if (to === "delivered") await recordEarnings(job.order).catch((error) => console.error("Earnings failed:", error.message));
   emails.emailBuyer({ _id: job.order, user: job.buyer }, event);

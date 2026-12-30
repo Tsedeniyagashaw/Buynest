@@ -60,14 +60,14 @@ const processPayouts = async () => {
   if (running || !chapa.isEnabled()) return;
   running = true;
   try {
-    const due = await Earning.find({ payout: null, availableAt: { $lte: new Date() } }).distinct("user");
+    const due = await Earning.find({ payout: null, held: { $ne: true }, availableAt: { $lte: new Date() } }).distinct("user");
     const people = await User.find({ _id: { $in: due }, isBlocked: false, "payout.account": { $exists: true }, "payout.paused": { $ne: true } });
     for (const person of people) {
       // One payout at a time for each person.
       if (await Payout.exists({ user: person._id, status: "processing" })) continue;
       const payout = await Payout.create({ user: person._id,
         account: { account_number: person.payout.account, account_name: person.payout.name } });
-      await Earning.updateMany({ user: person._id, payout: null, availableAt: { $lte: new Date() } }, { payout: payout._id });
+      await Earning.updateMany({ user: person._id, payout: null, held: { $ne: true }, availableAt: { $lte: new Date() } }, { payout: payout._id });
     }
     for (const payout of await Payout.find({ status: "processing" })) await send(payout);
   } finally {

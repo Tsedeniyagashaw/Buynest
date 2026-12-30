@@ -47,6 +47,7 @@ function Sidebar() {
       label: "Sellers",
     },
     { to: "/admin/deliverers", icon: Truck, label: "Deliverers" },
+    { to: "/admin/returns", icon: Package, label: "Returns" },
     { to: "/admin/payments", icon: CreditCard, label: "Payments" },
     { to: "/admin/earnings", icon: CreditCard, label: "Earnings" },
     { to: "/admin/inventory", icon: Boxes, label: "Inventory" },

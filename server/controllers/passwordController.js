@@ -34,7 +34,7 @@ const resetPassword = async (req, res) => {
     // One atomic update, so a link works only once.
     const user = await User.findOneAndUpdate(
       { resetTokenHash: hash(token), resetTokenExpires: { $gt: new Date() } },
-      { $set: { password: await bcrypt.hash(password, 10) }, $unset: { resetTokenHash: 1, resetTokenExpires: 1 } }
+      { $set: { password: await bcrypt.hash(password, 10), emailVerified: true }, $unset: { resetTokenHash: 1, resetTokenExpires: 1 } }
     );
     if (!user) return res.status(400).json({ message: "This link has expired. Request a new one." });
     res.json({ message: "Password updated. You can log in now." });

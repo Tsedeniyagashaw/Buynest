@@ -55,13 +55,14 @@ const startCheckout = ({ reference, amount, customer, orderId }) => {
 
 const verify = (reference) => request(`/payments/${encodeURIComponent(reference)}/verify`);
 
-// Full refund. The key makes a repeated request harmless.
-const refund = (paymentReference) => {
-  const id = crypto.createHash("sha256").update(paymentReference).digest("hex").slice(0, 18);
+// Refunds everything, or only `amount` birr. The key makes a repeated request harmless.
+const refund = (paymentReference, { amount, key: part = "" } = {}) => {
+  const id = crypto.createHash("sha256").update(paymentReference + part).digest("hex").slice(0, 18);
   return request("/refunds", {
     method: "POST",
     headers: { "Idempotency-Key": `refund-${id}` },
-    body: JSON.stringify({ payment_reference: paymentReference, merchant_reference: `RF${id}` }),
+    body: JSON.stringify({ payment_reference: paymentReference, merchant_reference: `RF${id}`,
+      ...(amount && { amount: Math.round(amount * 100) }) }),
   });
 };
 

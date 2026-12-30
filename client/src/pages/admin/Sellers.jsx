@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
+import toast from "react-hot-toast";
+import ReviewDocuments from "../../components/ReviewDocuments";
 import { useSearch } from "../../context/SearchContext";
 
 function Sellers({ kind = "seller" }) {
   const Kind = kind === "seller" ? "Seller" : "Deliverer";
   const [sellers, setSellers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [reviewing, setReviewing] = useState(null);
   const { search } = useSearch();
   const shown = sellers.filter((s) =>
     `${s.firstName || ""} ${s.lastName || ""} ${s.email || ""}`.toLowerCase().includes(search.toLowerCase()));
@@ -56,7 +59,7 @@ function Sellers({ kind = "seller" }) {
         )
       );
     } catch (error) {
-      console.log(error.response?.data);
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
 
@@ -74,6 +77,7 @@ function Sellers({ kind = "seller" }) {
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-6 lg:px-8">
+      {reviewing && <ReviewDocuments person={reviewing} onClose={() => setReviewing(null)} />}
 
       <div className="mb-7">
         <h1 className="text-2xl font-bold text-gray-900">
@@ -197,6 +201,7 @@ function Sellers({ kind = "seller" }) {
 
                     <td className="px-6 py-5 text-right">
 
+                      <button onClick={() => setReviewing(seller)} className="mr-2 text-xs underline">Documents</button>
                       <button
                         onClick={() => toggleApproval(seller)}
                         className={` inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium border transition-colors duration-200

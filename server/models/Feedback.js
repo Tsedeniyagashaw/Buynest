@@ -5,8 +5,11 @@ const feedbackSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      // Visitors who use the contact form have no account.
+      required: function () { return !this.guest?.email; },
     },
+
+    guest: { name: String, email: String },
 
     type: {
       type: String,

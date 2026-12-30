@@ -46,6 +46,7 @@ function SellerSidebar() {
     { to: "/seller", end: true, icon: LayoutDashboard, label: "Dashboard" },
     { to: "/seller/products", icon: Package, label: "Products" },
     { to: "/seller/orders", icon: ShoppingBag, label: "Orders" },
+    { to: "/seller/returns", icon: Package, label: "Returns" },
     { to: "/seller/payments", icon: CreditCard, label: "Payments" },
     { to: "/seller/earnings", icon: CreditCard, label: "Earnings" },
     { to: "/seller/inventory", icon: Boxes, label: "Inventory" },

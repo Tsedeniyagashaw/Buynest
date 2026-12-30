@@ -32,6 +32,8 @@ import AdminFeedback from "./pages/admin/AdminFeedback"
 import Wishlist from "./pages/Wishlist"
 import ProtectedRoute from "./pages/ProtectedRoute"
 import Reports from "./pages/Reports"
+import Returns from "./pages/Returns"
+import VerifyEmail from "./pages/VerifyEmail"
 import { AdminPayments, AdminInventory, AdminReviews, AdminSubscribers } from "./pages/admin/Monitor"
 import { SellerPayments, SellerInventory, SellerReviews } from "./pages/seller/Monitor"
 import Earnings from "./components/Earnings"
@@ -61,6 +63,7 @@ function App() {
     <Route path="cart" element={<ProtectedRoute> <Cart /></ProtectedRoute>} />
     <Route path="orders" element={<ProtectedRoute> <Orders /> </ProtectedRoute>} />
     <Route path="profile" element={<ProtectedRoute> <Profile /> </ProtectedRoute>} />
+    <Route path="returns" element={<ProtectedRoute> <Returns /> </ProtectedRoute>} />
     <Route path="about" element={<AboutUs />} />
     <Route path="contact" element={<ContactUs />} />
 
@@ -77,11 +80,13 @@ function App() {
 />
   </Route>
 
+     <Route path="/verify-email/:token" element={<VerifyEmail />} />
      <Route path="/deliverer" element={<ProtectedRoute role="deliverer"><Deliverer /></ProtectedRoute>} />
      <Route path="/deliverer/profile" element={<ProtectedRoute role="deliverer"><main className="mx-auto max-w-3xl p-4"><Link to="/deliverer" className="underline">Back to deliveries</Link><Profile /></main></ProtectedRoute>} />
      <Route path="/admin"  element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminHome />} />
         <Route path="users" element={<Users />} />
+        <Route path="returns" element={<Returns role="admin" />} />
         <Route path="reports/:type?" element={<Reports key="admin" role="admin" />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="products" element={<AdminProducts />} />
@@ -105,6 +110,7 @@ function App() {
     <Route index element={<SellerDashboard />} />
     <Route path="products" element={<SellerProducts />} />
     <Route path="orders" element={<SellerOrders />} />
+    <Route path="returns" element={<Returns role="seller" />} />
     <Route path="analytics" element={<SellerAnalytics />} />
     <Route path="payments" element={<SellerPayments />} />
     <Route path="earnings" element={<Earnings />} />

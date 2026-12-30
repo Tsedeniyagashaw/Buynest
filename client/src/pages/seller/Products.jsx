@@ -1,6 +1,7 @@
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
+import { upload } from "../../services/upload";
 import { useSearch } from "../../context/SearchContext";
 import { Plus, Pencil, Trash2, Package, Search, X, AlertTriangle, Tag, Banknote, FileText, } from "lucide-react";
 
@@ -604,6 +605,25 @@ function ProductModal({
               placeholder="10"
               value={product.stock ?? ""}
               onChange={(e) => setProduct({ ...product, stock: e.target.value })}
+              className="form-input"
+            />
+          </FormField>
+
+          <FormField label="Upload a picture" icon={FileText}>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                  const { data } = await upload("/files/image", file);
+                  setProduct((current) => ({ ...current, image: data.url }));
+                  toast.success("Picture uploaded");
+                } catch (err) {
+                  toast.error(err.response?.data?.message || "Upload failed");
+                }
+              }}
               className="form-input"
             />
           </FormField>

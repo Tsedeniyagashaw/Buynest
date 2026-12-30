@@ -1,6 +1,7 @@
 const Order = require("../models/Order");
 const Delivery = require("../models/Delivery");
 const Earning = require("../models/Earning");
+const Return = require("../models/Return");
 
 const setting = (name, fallback) => {
   const value = Number(process.env[name] || fallback);
@@ -27,7 +28,8 @@ const recordEarnings = async (orderId) => {
     const items = order.orderItems.filter((i) => String(i.seller) === seller);
     if (!items.every((i) => i.fulfillment === "delivered")) continue;
     const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    await add(seller, order._id, "sale", { ...split(total), availableAt: new Date(Date.now() + hold) });
+    const open = await Return.exists({ order: order._id, seller, status: { $ne: "rejected" } });
+    await add(seller, order._id, "sale", { ...split(total), availableAt: new Date(Date.now() + hold), held: Boolean(open) });
   }
   const jobs = await Delivery.find({ order: order._id, status: "delivered" });
   // One row per deliverer, even when they carried several sellers' parcels.

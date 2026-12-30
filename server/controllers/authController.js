@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken")
 const User = require('../models/user')
 const bcrypt = require("bcryptjs");
 const Notification = require("../models/Notification");
+const { sendVerification, confirm, isRequired } = require("../utils/emailVerification");
 const { OAuth2Client } = require("google-auth-library");
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -25,8 +26,9 @@ const register = async (req, res) => {
         const isAdminRequest = req.user?.role === "admin";
         const safeRole = isAdminRequest ? role : (["seller", "deliverer"].includes(role) ? role : "buyer");
 
-        const user = new User({ firstName, middleName, lastName, email, phoneNumber, password: hashedPassword, role: safeRole });
+        const user = new User({ firstName, middleName, lastName, email, phoneNumber, password: hashedPassword, role: safeRole, emailVerified: isAdminRequest });
         await user.save();
+        if (!isAdminRequest) await sendVerification(user).catch((error) => console.error("Verification failed:", error.message));
 
         if (safeRole === "seller" || safeRole === "deliverer") {
             const admins = await User.find({ role: "admin"  });
@@ -131,6 +133,12 @@ const googleLogin = async (req, res) => {
         role: "buyer"
       });  }
 
+    // Google proves who owns the address. A password set before that proof may be someone else's.
+    if (user.emailVerified === false) {
+      user.emailVerified = true;
+      user.password = null;
+      await user.save();
+    }
 
     if(user.isBlocked){
       return res.status(403).json({
@@ -224,10 +232,13 @@ const updateProfile = async (req, res) => {
         user.firstName = req.body.firstName || user.firstName;
         user.middleName = req.body.middleName || user.middleName;
         user.lastName = req.body.lastName || user.lastName;
+        const emailChanged = Boolean(email) && email !== user.email;
         user.email = req.body.email || user.email;
+        if (emailChanged) user.emailVerified = false;
         user.phoneNumber = req.body.phoneNumber || user.phoneNumber;
 
         await user.save();
+        if (emailChanged) await sendVerification(user);
 
         const { password, ...safeUser } = user.toObject();
         res.json({
@@ -296,4 +307,32 @@ const changePassword = async (req, res) => {
     }
 };
 
-module.exports = { register, login,googleLogin, authorizeRoles, getProfile, updateProfile, changePassword };
+const verifyEmail = async (req, res) => {
+    try {
+        const { token } = req.body || {};
+        if (typeof token !== "string" || !(await confirm(token))) {
+            return res.status(400).json({ message: "This link has expired. Sign in and ask for a new one." });
+        }
+        res.json({ message: "Email confirmed" });
+    } catch (error) {
+        console.error("Verification failed:", error.message);
+        res.status(500).json({ message: "Something went wrong. Please try again." });
+    }
+};
+
+const resendVerification = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
+        if (user.emailVerified !== false) return res.json({ message: "Your email is already confirmed" });
+        if (!isRequired() && process.env.NODE_ENV === "production") {
+            return res.status(503).json({ message: "Email is not set up on this server" });
+        }
+        await sendVerification(user);
+        res.json({ message: "Check your email for the link" });
+    } catch (error) {
+        console.error("Verification failed:", error.message);
+        res.status(500).json({ message: "Something went wrong. Please try again." });
+    }
+};
+
+module.exports = { verifyEmail, resendVerification, register, login,googleLogin, authorizeRoles, getProfile, updateProfile, changePassword };

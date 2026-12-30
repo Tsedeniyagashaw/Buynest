@@ -51,7 +51,7 @@ const orderSchema = new mongoose.Schema(
         // Set when this item's seller ships it, and again when the buyer receives it.
         fulfillment: {
           type: String,
-          enum: ["shipped", "delivered"],
+          enum: ["shipped", "delivered", "refunded"],
         },
       },
     ],
@@ -80,6 +80,8 @@ const orderSchema = new mongoose.Schema(
     // Progress of the automatic refund of each payment in extraPayments.
     refunds: [{ _id: false, reference: String, chapaReference: String, status: String, attempts: Number, error: String }],
     paidAt: Date,
+    // Set when late sellers are reminded.
+    shipReminderAt: Date,
 
     status: {
       type: String,

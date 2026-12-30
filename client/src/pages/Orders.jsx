@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import API from "../services/api";
 import DeliveryCode from "../components/DeliveryCode";
 import ReviewModal from "../components/ReviewModal";
+import ReportProblem from "../components/ReportProblem";
+import { Link } from "react-router-dom";
 
 function Orders() {
   const [orders, setOrders] = useState([]);
@@ -17,6 +19,7 @@ function Orders() {
   const [paidOrder, setPaidOrder] = useState(null);
   const [waiting, setWaiting] = useState(null); // order being paid in another tab
   const [returns, setReturns] = useState(false);
+  const [problem, setProblem] = useState(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -124,7 +127,8 @@ function Orders() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-gray-900">Orders</h1>
+      <h1 className="mb-1 text-2xl font-bold text-gray-900">Orders</h1>
+      <Link to="/returns" className="mb-4 inline-block text-sm underline">Returns and problems</Link>
       {notice && <p role="status" className="mb-4 rounded-lg bg-gray-100 px-4 py-2 text-sm">{notice}</p>}
       {orders.length === 0 && <p className="text-gray-500">No orders yet. Your orders will appear here.</p>}
       {orders.map((order) => (
@@ -144,6 +148,9 @@ function Orders() {
                 </div>
                 {(item.fulfillment || order.status) === "delivered" && (
                   <button className={light} onClick={() => { setSelectedProduct({ product: item.product, productName: item.name, orderId: order._id }); setShowReviewModal(true); }}>Review</button>
+                )}
+                {["shipped", "delivered"].includes(item.fulfillment || order.status) && (
+                  <button className="text-sm underline" onClick={() => setProblem({ order, item })}>Problem?</button>
                 )}
               </li>
             ))}
@@ -189,6 +196,7 @@ function Orders() {
           </div>
         </div>
       )}
+      {problem && <ReportProblem {...problem} onClose={() => setProblem(null)} />}
       {showReviewModal && (
         <ReviewModal product={selectedProduct.product} orderId={selectedProduct.orderId} onClose={() => setShowReviewModal(false)} onSuccess={() => window.location.reload()} />
       )}

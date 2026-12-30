@@ -32,6 +32,14 @@ const { startEarnings } = require("./utils/earnings");
 const payoutRoutes = require("./routes/payoutRoutes");
 const { startPayouts } = require("./utils/payouts");
 
+const contactRoutes = require("./routes/contactRoutes");
+const { startShipDeadlines } = require("./utils/shipDeadlines");
+
+const returnRoutes = require("./routes/returnRoutes");
+const { startClaims } = require("./utils/claims");
+
+const fileRoutes = require("./routes/fileRoutes");
+
 const app = express();
 
 // Behind a hosting proxy, set TRUST_PROXY=1 so rate limits see each visitor's own IP.
@@ -58,6 +66,9 @@ app.use("/api/reviews", reviewRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/newsletter", newsletterRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/returns", returnRoutes);
+app.use("/api/files", fileRoutes);
 
 
 mongoose
@@ -71,6 +82,8 @@ mongoose
         startAssignment();
         startEarnings();
         startPayouts();
+        startShipDeadlines();
+        startClaims();
     })
     .catch((err) => console.log(err));
 

@@ -29,7 +29,7 @@ const soldLines = async ({ start, end }, sellerId) => {
   }).sort({ paidAt: 1, createdAt: 1 }).lean();
 
   return orders.flatMap((order) => order.orderItems
-    .filter((item) => !sellerId || String(item.seller) === sellerId)
+    .filter((item) => item.fulfillment !== "refunded" && (!sellerId || String(item.seller) === sellerId))
     .map((item) => ({
       date: localDay(order.paidAt || order.createdAt),
       order: String(order._id).slice(-8),

@@ -1,6 +1,7 @@
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import Verification from "../components/Verification";
 
 function Profile() {
 
@@ -213,6 +214,7 @@ function Profile() {
 
      </div>
     </div>
+    <Verification />
 </div>
 ); }
 

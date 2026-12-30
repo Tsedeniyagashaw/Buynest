@@ -12,8 +12,8 @@ router.get("/", protect, authorizeRoles("seller", "deliverer", "admin"), async (
     const sum = (list, key) => Math.round(list.reduce((s, r) => s + (r[key] || 0), 0) * 100) / 100;
     const now = new Date();
     res.json({
-      available: sum(rows.filter((r) => !r.payout && r.availableAt <= now), "amount"),
-      pending: sum(rows.filter((r) => r.availableAt > now), "amount"),
+      available: sum(rows.filter((r) => !r.payout && !r.held && r.availableAt <= now), "amount"),
+      pending: sum(rows.filter((r) => r.held || r.availableAt > now), "amount"),
       commission: sum(rows, "commission"),
       rows: rows.slice(0, 100),
     });

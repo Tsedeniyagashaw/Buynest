@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import Earnings from "../components/Earnings";
@@ -14,7 +14,13 @@ function Deliverer() {
   const [codes, setCodes] = useState({});
   const [failed, setFailed] = useState(false);
 
-  const load = () => API.get("/deliveries/me", auth()).then((res) => { setData(res.data); setFailed(false); }).catch(() => setFailed(true));
+  const seen = useRef(null); // job ids already on screen
+  const load = () => API.get("/deliveries/me", auth()).then((res) => {
+    if (seen.current && res.data.jobs.some((j) => !seen.current.has(j._id))) toast.success("New delivery job", { id: "new-job", duration: 10000 });
+    seen.current = new Set(res.data.jobs.map((j) => j._id));
+    setData(res.data);
+    setFailed(false);
+  }).catch(() => setFailed(true));
   useEffect(() => {
     load();
     const timer = setInterval(load, 30000);
@@ -52,16 +58,18 @@ function Deliverer() {
       </div>
       {jobs.length === 0 && <p className="text-gray-500">{!me.zone || !me.available ? "Choose your sub-city and tick “Available” to get jobs." : "No jobs yet. A job appears when a seller taps “Ready for pickup”."}</p>}
       {jobs.map((job) => {
+        const back = job.isReturn; // from the buyer to the seller
         const step = job.status === "assigned" ? "pickup" : "dropoff";
         const a = job.order?.shippingAddress || {};
         return (
           <article key={job._id} className="space-y-2 rounded-2xl border border-gray-200 p-4 text-sm">
-            <p><b>Pick up:</b> {job.seller?.firstName} {job.seller?.lastName}, {job.seller?.phoneNumber}</p>
-            <p><b>Deliver:</b> {a.fullName}, {a.subcity}, {a.address} ({a.phone})</p>
+            {back && <p className="font-bold">Return</p>}
+            <p><b>{back ? "Take back to" : "Pick up"}:</b> {job.seller?.firstName} {job.seller?.lastName}, {job.seller?.phoneNumber}</p>
+            <p><b>{back ? "Collect from" : "Deliver"}:</b> {a.fullName}, {a.subcity}, {a.address} ({a.phone})</p>
             <div className="flex gap-2">
-              <input className={box} inputMode="numeric" maxLength={6} placeholder={step === "pickup" ? "Seller's code" : "Buyer's code"}
+              <input className={box} inputMode="numeric" maxLength={6} placeholder={(step === "pickup") !== !!back ? "Seller's code" : "Buyer's code"}
                 value={codes[job._id + step] || ""} onChange={(e) => setCodes({ ...codes, [job._id + step]: e.target.value })} />
-              <button className="rounded-lg bg-brand px-4 py-2 text-white" onClick={() => send(API.post(`/deliveries/${job._id}/${step}`, { code: codes[job._id + step] }, auth()))}>
+              <button className="rounded-lg bg-brand px-4 py-2 text-white" onClick={() => send(API.post(back ? `/returns/${job._id}/code` : `/deliveries/${job._id}/${step}`, { code: codes[job._id + step] }, auth()))}>
                 {step === "pickup" ? "Confirm pickup" : "Confirm delivery"}
               </button>
             </div>

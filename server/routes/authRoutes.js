@@ -10,7 +10,7 @@ const loginLimiter = rateLimit({
     message: { message: "Too many failed attempts. Please try again in 15 minutes." },
 });
 
-const { register, login,googleLogin, authorizeRoles, getProfile, updateProfile, changePassword } = require("../controllers/authController");
+const { register, login,googleLogin, authorizeRoles, getProfile, updateProfile, changePassword, verifyEmail, resendVerification } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
 
 const { forgotPassword, resetPassword } = require("../controllers/passwordController");
@@ -28,5 +28,7 @@ router.get("/profile",protect,getProfile);
 router.put("/profile",protect,updateProfile);
 router.put("/change-password",protect,changePassword);
 router.post("/google", googleLogin);
+router.post("/verify-email", resetLimiter, verifyEmail);
+router.post("/resend-verification", protect, resetLimiter, resendVerification);
 
 module.exports = router

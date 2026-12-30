@@ -45,8 +45,11 @@ const getAllFeedback = async(req,res)=>{
 
         const feedback = await Feedback.find()
         .populate("user","firstName lastName email role")
-        .sort({createdAt:-1});
-        res.json(feedback);
+        .sort({createdAt:-1})
+        .lean();
+        // Show contact-form visitors the same way as users.
+        res.json(feedback.map((f) => f.user || !f.guest?.email ? f
+            : { ...f, user: { firstName: f.guest.name, lastName: "(visitor)", email: f.guest.email } }));
     }
     catch(error){
         res.status(500).json({
@@ -76,11 +79,13 @@ const updateFeedbackStatus = async(req,res)=>{
         }
         await feedback.save();
 
-        await Notification.create({
-            user:feedback.user,
-            type:"feedback",
-            message:`Your feedback "${feedback.subject}" has been ${feedback.status}.`
-        });
+        if (feedback.user) {
+            await Notification.create({
+                user:feedback.user,
+                type:"feedback",
+                message:`Your feedback "${feedback.subject}" has been ${feedback.status}.`
+            });
+        }
 
 
         res.json({
