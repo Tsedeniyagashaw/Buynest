@@ -4,6 +4,7 @@ const Product = require("../models/Product");
 const Notification = require("../models/Notification");
 const { hiddenSellerIds } = require("../utils/sellers");
 const emails = require("../utils/orderEmails");
+const { alertLowStock } = require("../utils/stockAlerts");
 const { refundOrder } = require("../utils/refunds");
 const { deliveryFee, recordEarnings } = require("../utils/earnings");
 const Delivery = require("../models/Delivery");
@@ -97,6 +98,10 @@ const createOrder = async (req, res) => {
       order: order._id,
       message: `New order is placed for "${item.name}"`,
     })));
+
+    // Not awaited: an alert must never fail or slow down an order.
+    alertLowStock(order._id, order.orderItems)
+      .catch((error) => console.error("Stock alert failed:", error.message));
 
     res.status(201).json(order);
   } catch (error) {
