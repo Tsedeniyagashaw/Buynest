@@ -32,6 +32,8 @@ const userSchema = new mongoose.Schema(
              default:null
         },
         googleId: String,
+        resetTokenHash: { type: String, select: false },
+        resetTokenExpires: { type: Date, select: false },
         profileImage: String,
         role: {
             type: String,

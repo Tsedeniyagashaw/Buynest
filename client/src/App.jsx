@@ -1,6 +1,7 @@
 import { Routes, Route} from "react-router-dom"
 import { Toaster } from "react-hot-toast"
 import Home from "./pages/Home"
+import ForgotPassword from "./pages/ForgotPassword"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import Navbar from "./components/Navbar"
@@ -49,6 +50,8 @@ function App() {
     <Route path="search" element={<Search />} />
     <Route path="*" element={<p className="p-10 text-center text-gray-500">Page not found.</p>} />
     <Route path="login" element={<Login />} />
+    <Route path="forgot-password" element={<ForgotPassword />} />
+    <Route path="reset-password/:token" element={<ForgotPassword />} />
     <Route path="register" element={<Register />} />
     <Route path="product" element={<Products />} />
     <Route path="cart" element={<ProtectedRoute> <Cart /></ProtectedRoute>} />

@@ -81,11 +81,10 @@ function Login() {
               className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
             />
           </div>
-
           <div className="flex justify-end">
-            <a href="#" className="text-sm font-medium text-gray-600 transition hover:text-gray-900 hover:underline" >
+            <Link to="/forgot-password" className="text-sm font-medium text-gray-600 hover:text-gray-900 hover:underline">
               Forgot password?
-            </a>
+            </Link>
           </div>
 
           <button type="submit" disabled={isLoading}

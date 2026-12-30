@@ -34,7 +34,7 @@ function Wishlist(){
 
     return(
 
-        <div className="p-6">
+        <div className="mx-auto max-w-7xl px-4 py-8">
             <h1 className="text-3xl font-bold text-gray-900 mb-6">
                  My Wishlist
             </h1>
@@ -43,7 +43,7 @@ function Wishlist(){
                 wishlist.length === 0 ?
                 <p className="text-gray-500"> Your wishlist is empty </p>
                 :
-                <div className=" grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 ">
+                <div className=" grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 ">
                 { wishlist.map(item=>( <ProductCard key={item.product._id} product={item.product} /> )) }
                 </div>
             }

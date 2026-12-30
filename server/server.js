@@ -18,6 +18,8 @@ const reviewRoutes = require("./routes/reviewRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const aiRoutes = require("./routes/aiRoutes");
 
+const newsletterRoutes = require("./routes/newsletterRoutes");
+
 const app = express();
 
 // Behind a hosting proxy, set TRUST_PROXY=1 so rate limits see each visitor's own IP.
@@ -38,6 +40,7 @@ app.use("/api/feedback", feedbackRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/newsletter", newsletterRoutes);
 
 
 mongoose

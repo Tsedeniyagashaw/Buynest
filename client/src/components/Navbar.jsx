@@ -53,9 +53,6 @@ const navItems = [
               <p className="font-semibold">
                 {token ? user?.firstName || 'User' : 'Guest'}
               </p>
-              <p className="text-xs text-gray-500">
-                {token ? 'Online' : 'Please login'}
-              </p>
             </div>
           </div>
           <button
@@ -69,9 +66,6 @@ const navItems = [
         </div>
 
         <div className="p-4 space-y-1">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
-            Main Menu
-          </p>
           {navItems.map((item) => (
             <Link
               key={item.path}
@@ -87,12 +81,27 @@ const navItems = [
             </Link>
           ))}
 
+              <div className="my-4 border-t border-gray-200"></div>
+              <Link
+                to="/about"
+                onClick={() => setMenuOpen(false)}
+                className={mobileLinkClass('/about')}
+              >
+                <FiInfo className="w-5 h-5" />
+                <span>About Us</span>
+              </Link>
+              <Link
+                to="/contact"
+                onClick={() => setMenuOpen(false)}
+                className={mobileLinkClass('/contact')}
+              >
+                <FiPhone className="w-5 h-5" />
+                <span>Contact Us</span>
+              </Link>
+
           {!token ? (
             <>
               <div className="my-4 border-t border-gray-200"></div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
-                Account
-              </p>
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
@@ -112,31 +121,8 @@ const navItems = [
             </>
           ) : (
             <>
-              <div className="my-4 border-t border-gray-200"></div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
-                More
-              </p>
-              <Link
-                to="/about"
-                onClick={() => setMenuOpen(false)}
-                className={mobileLinkClass('/about')}
-              >
-                <FiInfo className="w-5 h-5" />
-                <span>About Us</span>
-              </Link>
-              <Link
-                to="/contact"
-                onClick={() => setMenuOpen(false)}
-                className={mobileLinkClass('/contact')}
-              >
-                <FiPhone className="w-5 h-5" />
-                <span>Contact Us</span>
-              </Link>
 
               <div className="my-4 border-t border-gray-200"></div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-2">
-                Profile
-              </p>
               <Link
                 to="/profile"
                 onClick={() => setMenuOpen(false)}

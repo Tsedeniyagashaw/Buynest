@@ -13,6 +13,15 @@ const loginLimiter = rateLimit({
 const { register, login,googleLogin, authorizeRoles, getProfile, updateProfile, changePassword } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
 
+const { forgotPassword, resetPassword } = require("../controllers/passwordController");
+const resetLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    message: { message: "Too many requests. Please try again in 15 minutes." },
+});
+
+router.post("/forgot-password", resetLimiter, forgotPassword);
+router.post("/reset-password", resetLimiter, resetPassword);
 router.post("/register", register);
 router.post("/login", loginLimiter, login);
 router.get("/profile",protect,getProfile);

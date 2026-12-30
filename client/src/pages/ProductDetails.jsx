@@ -1,3 +1,5 @@
+import Button from "../components/Button";
+import PageContainer from "../components/PageContainer";
 import toast from "react-hot-toast";
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -75,99 +77,40 @@ const [reviewLoading, setReviewLoading] = useState(true);
     }
   };
 
+  const rating = Math.round(product.averageRating || 0);
+  const sellerName = [product.seller?.firstName, product.seller?.lastName].filter(Boolean).join(" ");
+  const step = "h-9 w-9 rounded-lg border border-gray-300";
+
   return (
-    <>
-    <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-10 p-6">
+    <PageContainer>
+      <div className="grid gap-6 md:grid-cols-2 md:gap-10">
+        <div className="flex h-72 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 md:h-[26rem]">
+          <img src={product.image || prod} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }} alt={product.name} className="h-full w-full object-contain" />
+        </div>
 
-      <div className="flex-1 space-y-4">
-        <h1 className="text-3xl font-bold text-gray-800">
-          {product.name}
-        </h1>
-        <div className="flex items-center gap-2 mt-2">
+        <div className="space-y-4">
+          <h1 className="text-2xl font-bold text-gray-900">{product.name}</h1>
+          <p className="text-sm text-gray-500">
+            <span className="text-yellow-400">{"★".repeat(rating)}{"☆".repeat(5 - rating)}</span>{" "}
+            {Number(product.averageRating || 0).toFixed(1)} ({product.numReviews || 0} reviews)
+          </p>
+          <p className="text-2xl font-bold text-gray-900">ETB {product.price}</p>
+          <p className="text-sm text-gray-500">{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>
 
-<div className="text-yellow-400 text-xl">
-  {"★".repeat(Math.round(product.averageRating || 0))}
-  {"☆".repeat(5 - Math.round(product.averageRating || 0))}
-</div>
-
-
-<span className="text-gray-500 text-sm">
-  {product.averageRating || 0}
-  ({product.numReviews || 0} reviews)
-</span>
-
-</div>
-
-        <div className="">
-          <div className="text-2xl font-bold text-gray-900">
-            ETB {product.price}
+          <div className="flex items-center gap-3">
+            <button aria-label="Decrease quantity" className={step} onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+            <span>{qty}</span>
+            <button aria-label="Increase quantity" className={step} onClick={() => setQty((q) => Math.min(product.stock ?? q + 1, q + 1))}>+</button>
           </div>
 
-            <div className="flex items-center gap-3 pt-2">
-          <span className="font-medium text-gray-700">Quantity:</span>
+          <Button onClick={handleAddToCart} disabled={product.stock === 0} className="w-full sm:w-1/2">Add to cart</Button>
 
-          <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
-            <button
-              onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-              className="px-3 py-1 bg-gray-100 hover:bg-gray-200"
-            >
-              -
-            </button>
-
-            <span className="px-4">{qty}</span>
-
-            <button
-              onClick={() => setQty((prev) => Math.min(product.stock ?? prev + 1, prev + 1))}
-              className="px-3 py-1 bg-gray-100 hover:bg-gray-200"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        
-        </div>
-
-        <div className='space-y-2'>
-
-        <h1 className='mt-5 font-bold text-xl'>Product Overview</h1>
-  <div className="bg-gray-50 px-4 pb-2 rounded-lg">
-        <p className="text-sm text-gray-600 p-4 whitespace-pre-line">{product.description}</p>
-        </div>
-</div>
-        <div className="text-sm text-gray-500 space-y-1">
-          <p>
-            <span className="font-medium">Seller:</span>{" "}
-            {product.seller.email}
+          <p className="whitespace-pre-line text-sm text-gray-600">{product.description}</p>
+          <p className="text-sm text-gray-500">
+            {product.category}{sellerName && ` · Sold by ${sellerName}`}
           </p>
-          <p>
-            <span className="font-medium">Category:</span>{" "}
-            {product.category}
-          </p>
-        </div>
-
-        <p className="text-sm text-gray-500">{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>
-        <button onClick={handleAddToCart} disabled={product.stock === 0} className="w-full sm:w-1/2 mt-3 disabled:cursor-not-allowed disabled:opacity-50 bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition">
-          Add to Cart
-        </button>
-     
-
-        <div className="grid grid-cols-3 gap-2 text-center text-xs text-gray-500 mt-4">
-          <div className="border border-gray-200  rounded-lg p-2">Secure Payment</div>
-          <div className="border border-gray-200  rounded-lg p-2">Fast Delivery</div>
-          <div className="border border-gray-200  rounded-lg p-2">Easy Return</div>
         </div>
       </div>
-      <div className="flex flex-col lg:flex-row gap-5 flex-1">
-
-  <div className="order-1  flex-1">
-    <div className="relative h-[400px]  rounded-2xl bg-gray-50 border border-gray-200 shadow-lg overflow-hidden flex items-center justify-center">
-
-      <img src={product.image || prod} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }} alt={product.name} className="w-full h-full object-contain  transition-transform duration-500 hover:scale-110" />
-    </div>
-  </div>
-</div>
-    </div>
 <div className="mt-10 w-full">
 <h2 className="text-2xl font-bold text-gray-800 mb-5"> Customer Reviews </h2>
 
@@ -229,8 +172,7 @@ new Date(review.createdAt)
 </div>
 ) }
 </div>
-
- </>
+    </PageContainer>
   );
 }
 

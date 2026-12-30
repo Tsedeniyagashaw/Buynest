@@ -1,6 +1,9 @@
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import {FiFacebook,FiTwitter,FiInstagram,FiYoutube,FiMail,FiMapPin,FiPhone,FiSend,FiChevronRight,} from "react-icons/fi";
+import {FiFacebook,FiTwitter,FiInstagram,FiYoutube,FiMail,FiMapPin,FiPhone,FiSend,FiChevronRight,FiGithub,} from "react-icons/fi";
+import API from "../services/api";
+import { CATEGORIES, categoryPath } from "../utils/categories";
+import { SOCIAL_LINKS } from "../utils/socialLinks";
 
 function Footer() {
   const currentYear = new Date().getFullYear();
@@ -11,31 +14,24 @@ function Footer() {
     { name: "Products", path: "/product" },
   ];
 
-  const categories = [
-    { name: "Electronics", path: "/product?category=electronics" },
-    { name: "Fashion", path: "/product?category=fashion" },
-    { name: "Home & Living", path: "/product?category=home" },
-    { name: "Books", path: "/product?category=books" },
-    { name: "Toys & Games", path: "/product?category=toys" },
-    { name: "Sports", path: "/product?category=sports" },
-  ];
+  const icons = {
+    github: [FiGithub, "GitHub"], telegram: [FiSend, "Telegram"], facebook: [FiFacebook, "Facebook"],
+    twitter: [FiTwitter, "Twitter"], instagram: [FiInstagram, "Instagram"], youtube: [FiYoutube, "YouTube"],
+  };
+  const socialLinks = Object.entries(SOCIAL_LINKS)
+    .filter(([, href]) => href)
+    .map(([key, href]) => ({ href, icon: icons[key][0], label: icons[key][1] }));
 
-  const socialLinks = [
-    { icon: FiFacebook, href: "https://facebook.com", label: "Facebook" },
-    { icon: FiTwitter, href: "https://twitter.com", label: "Twitter" },
-    { icon: FiInstagram, href: "https://instagram.com", label: "Instagram" },
-    { icon: FiYoutube, href: "https://youtube.com", label: "YouTube" },
-  ];
-
-  const handleNewsletterSubmit = (e) => {
+  const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
-
-    const email = e.target.elements.email.value;
-
-    console.log("Newsletter subscription:", email);
-
-    e.target.reset();
-    toast.success("Thank you for subscribing!");
+    const form = e.currentTarget;
+    try {
+      const { data } = await API.post("/newsletter", { email: form.elements.email.value });
+      form.reset();
+      toast.success(data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not subscribe");
+    }
   };
 
   return (
@@ -119,18 +115,9 @@ function Footer() {
             </h3>
 
             <ul className="space-y-3">
-              {categories.map((category) => (
-                <li key={category.name}>
-                  <Link
-                    to={category.path}
-                    className="text-gray-400 hover:text-white transition-colors flex items-center gap-2 group"
-                  >
-                    <FiChevronRight
-                      className="w-3 h-3 text-gray-600 group-hover:text-white group-hover:translate-x-0.5 transition-all"
-                    />
-
-                    {category.name}
-                  </Link>
+              {CATEGORIES.map((name) => (
+                <li key={name}>
+                  <Link to={categoryPath(name)} className="text-gray-400 hover:text-white">{name}</Link>
                 </li>
               ))}
             </ul>

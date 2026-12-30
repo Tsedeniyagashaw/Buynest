@@ -1,3 +1,5 @@
+import toast from "react-hot-toast";
+import Button from "./Button";
 import API from "../services/api";
 import { Link } from "react-router-dom";
 import prod from "../../public/images.jfif";
@@ -6,7 +8,6 @@ import { useEffect, useState } from "react";
 
 function ProductCard({ product }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const [status, setStatus] = useState("");
   const [wishlistLoading, setWishlistLoading] = useState(false);
 
   useEffect(() => {
@@ -40,7 +41,7 @@ function ProductCard({ product }) {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        setStatus("Log in to save items");
+        toast.error("Log in to save items");
         return;
       }
 
@@ -87,17 +88,16 @@ function ProductCard({ product }) {
           },
         },
       );
-
-      setStatus("Added to cart");
+      toast.success("Added to cart");
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
-      setStatus(error.response?.data?.message || "Log in to add to cart");
+      toast.error(error.response?.data?.message || "Log in to add to cart");
       console.log(error.response?.data);
     }
   };
 
   return (
-    <div className="group relative flex max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg">
+    <div className="group relative flex max-w-sm flex-col overflow-hidden rounded-xl border border-gray-200 bg-white hover:border-gray-400">
       {/* Product Image */}
       <Link
         to={`/products/${product._id}`}
@@ -107,7 +107,7 @@ function ProductCard({ product }) {
           src={product.image || prod}
             onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = prod; }}
           alt={product.name}
-          className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
+          className="h-36 w-full object-cover sm:h-52"
         />
 
      <button
@@ -123,7 +123,7 @@ function ProductCard({ product }) {
 </button>
       </Link>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
         {product.numReviews > 0 && (
           <p className="mb-1 flex items-center gap-1 text-xs text-gray-500">
             <FiStar className="fill-yellow-400 text-yellow-400" />
@@ -132,21 +132,21 @@ function ProductCard({ product }) {
         )}
 
         <Link to={`/products/${product._id}`}>
-          <h2 className="line-clamp-1 text-lg font-semibold text-gray-900 transition hover:text-gray-600">
+          <h2 className="line-clamp-1 text-sm font-semibold sm:text-base text-gray-900 transition hover:text-gray-600">
             {product.name}
           </h2>
         </Link>
 
-        <p className="mt-2 text-xl font-bold text-gray-900">ETB {product.price}</p>
+        <p className="mb-3 mt-2 text-base font-bold sm:text-lg text-gray-900">ETB {product.price}</p>
 
-        <button
+        <Button
           onClick={() => handleAddToCart(product._id)}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800 active:scale-[0.98]"
+          disabled={product.stock === 0}
+          className="mt-auto w-full"
         >
-          <FiShoppingCart size={18} />
-          Add to cart
-        </button>
-        <p role="status" className="mt-2 min-h-4 text-center text-xs text-gray-600">{status}</p>
+          <FiShoppingCart size={16} />
+          {product.stock === 0 ? "Out of stock" : "Add to cart"}
+        </Button>
       </div>
     </div>
   );

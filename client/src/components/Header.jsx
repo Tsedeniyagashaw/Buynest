@@ -1,3 +1,4 @@
+import ThemeToggle from "./ThemeToggle";
 import logo from "../assets/logo.png";
 import logosm from "../assets/logosm.png";
 import { FiShoppingCart, FiMenu } from "react-icons/fi";
@@ -155,6 +156,7 @@ function Header({ onMenuToggle, menuOpen }) {
           <Link to="/cart" className="flex items-center gap-1 hover:text-black">
             <FiShoppingCart className="text-lg" /> Cart{cartCount > 0 && ` (${cartCount})`}
           </Link>
+          <ThemeToggle />
           <UserMenu user={user} />
         </nav>
       </div>

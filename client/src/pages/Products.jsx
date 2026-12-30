@@ -63,7 +63,7 @@ function Products() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-2xl font-bold text-gray-900">Products ({shown.length})</h1>
           <select aria-label="Category" value={category} onChange={(e) => setParams(e.target.value ? { category: e.target.value } : {})} className={select}>
@@ -77,21 +77,20 @@ function Products() {
           </select>
         </div>
 
-        {products.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shown.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-gray-200 bg-white py-16 text-center">
+          <div className="rounded-xl border border-gray-200 bg-white py-16 text-center">
             <h2 className="text-lg font-semibold text-gray-900">
               No products found
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">
-              There are currently no products available.
-            </p>
+            <p className="mt-2 text-sm text-gray-500">Nothing matches this filter yet.</p>
+            <button onClick={() => { setParams({}); setSort(""); }} className="mt-4 text-sm underline">Clear filters</button>
           </div>
         )}
       </div>

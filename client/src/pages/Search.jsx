@@ -19,7 +19,7 @@ function Search() {
   const loading = state.query !== query;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">Results for “{query}”</h1>
       {loading ? (
         <p className="text-gray-500">Searching…</p>
@@ -28,7 +28,7 @@ function Search() {
       ) : state.products.length === 0 ? (
         <p className="text-gray-500">No matches. Try fewer words or a higher price limit.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {state.products.map((p) => <ProductCard key={p._id} product={p} />)}
         </div>
       )}

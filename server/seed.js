@@ -11,6 +11,8 @@ const CATEGORIES = {
   "mens-shoes": "Shoes", "womens-bags": "Bags", "mens-watches": "Watches",
   furniture: "Furniture", "kitchen-accessories": "Kitchen", "sports-accessories": "Sports",
   beauty: "Beauty",
+  tablets: "Electronics", "mens-shirts": "Fashion", "womens-dresses": "Fashion",
+  "home-decoration": "Home & Living",
 };
 
 async function main() {
@@ -32,6 +34,24 @@ async function main() {
         { $setOnInsert: {
           name: p.title, description: p.description, price: p.price,
           image: p.thumbnail, category, stock: p.stock || 10, seller: seller._id,
+        } },
+        { upsert: true }
+      );
+      added += result.upsertedCount;
+    }
+  }
+  // The demo catalog has no books or toys, so these are written here.
+  const extras = {
+    Books: [["Fiction Paperback", 350], ["Children's Story Book", 250], ["Study Guide", 450]],
+    "Toys & Games": [["Building Blocks Set", 900], ["Chess Board", 700], ["Jigsaw Puzzle", 400]],
+  };
+  for (const [category, items] of Object.entries(extras)) {
+    for (const [name, price] of items) {
+      const result = await Product.updateOne(
+        { name },
+        { $setOnInsert: {
+          name, description: `Sample item: ${name}.`, price,
+          image: "/images.jfif", category, stock: 10, seller: seller._id,
         } },
         { upsert: true }
       );
