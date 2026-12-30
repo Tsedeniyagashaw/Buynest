@@ -4,6 +4,7 @@ import API from "../services/api";
 import DeliveryCode from "../components/DeliveryCode";
 import ReviewModal from "../components/ReviewModal";
 import ReportProblem from "../components/ReportProblem";
+import { downloadReceipt } from "../utils/receipt";
 import { Link } from "react-router-dom";
 
 function Orders() {
@@ -163,6 +164,9 @@ function Orders() {
           <DeliveryCode order={order} label="Give this code to the deliverer when your parcel arrives" />
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
             <span className="mr-auto font-bold">Total ETB {order.totalPrice}{order.deliveryFee > 0 && <small className="block font-normal text-gray-500">includes ETB {order.deliveryFee} delivery</small>}</span>
+            {order.paidAt && (
+              <button className={light} onClick={() => downloadReceipt(order).catch(() => toast.error("Could not create the receipt"))}>Receipt</button>
+            )}
             {order.status === "pending" && (
               <>
                 <button className={light} onClick={() => orderAction(order._id, "cancel")}>Cancel order</button>
