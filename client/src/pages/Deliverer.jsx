@@ -48,7 +48,7 @@ function Deliverer() {
       <div className="grid grid-cols-3 gap-2 text-center">
         {stats.map(([label, value]) => <div key={label} className="rounded-2xl border border-gray-200 p-3"><p className="text-2xl font-bold">{value}</p><p className="text-xs text-gray-500">{label}</p></div>)}
       </div>
-      {!me.isApproved && <p>Your account is waiting for admin approval.</p>}
+      {!me.isApproved && <p>Your account is not approved yet. <Link to="/deliverer/profile" className="underline">Upload or check your documents</Link></p>}
       <div className="flex flex-wrap items-center gap-3">
         <select aria-label="Your sub-city" className={box} value={me.zone || ""} onChange={(e) => send(API.put("/deliveries/me", { zone: e.target.value }, auth()))}>
           <option value="" disabled>Your sub-city</option>

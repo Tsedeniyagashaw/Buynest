@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const Notification = require("../models/Notification");
 const { sendVerification, confirm, isRequired } = require("../utils/emailVerification");
 const { OAuth2Client } = require("google-auth-library");
+const { sendMail } = require("../utils/mailer");
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -41,9 +42,28 @@ const register = async (req, res) => {
                         message: `${firstName} ${lastName} registered as a ${safeRole} and needs approval.`
                     });   }  }
 
+        // An admin creating an account stays logged in as themselves.
+        if (isAdminRequest) {
+            return res.status(201).json({ message: "User Registered successfully" });
+        }
+
+        if (safeRole !== "buyer") {
+            const message = safeRole === "seller"
+                ? "Welcome! Upload your verification documents on your Profile page. You can list products once an admin approves you."
+                : "Welcome! Upload your verification documents on your Profile page. You will get delivery jobs once an admin approves you.";
+            await Notification.create({ user: user._id, type: "seller", message });
+            // Email never blocks registration.
+            sendMail({ to: email, subject: "Upload your BuyNest verification documents", text: message })
+                .catch((error) => console.error("Welcome email failed:", error.message));
+        }
+
+        const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
         res.status(201).json({
-            message: "User Registered successfully"
-                 })
+            message: "User Registered successfully",
+            token,
+            user: { id: user._id, email: user.email, role: user.role }
+        })
              }
     catch(error){
         res.status(500).json({ message: error.message})

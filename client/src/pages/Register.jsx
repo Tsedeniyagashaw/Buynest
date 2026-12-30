@@ -1,8 +1,13 @@
 import toast from "react-hot-toast";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
+import { AuthContext } from "../context/AuthContext";
+import { homeFor } from "../utils/roles";
 
 function Register() {
+  const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: "",
     middleName: "",
@@ -24,18 +29,9 @@ function Register() {
     try {
       const res = await API.post("/auth/register", form);
 
-      console.log(res.data);
       toast.success("Registered Successfully");
-
-      setForm({
-        firstName: "",
-        middleName: "",
-        lastName: "",
-        email: "",
-        phoneNumber: "",
-        password: "",
-        role: "buyer",
-      });
+      login(res.data.token);
+      navigate(homeFor(res.data.user.role), { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||
