@@ -8,6 +8,33 @@ const { sendMail } = require("../utils/mailer");
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+const needsApproval = (role) => role === "seller" || role === "deliverer";
+
+const tellAdmins = async (user) => {
+    if (!needsApproval(user.role)) return;
+    const admins = await User.find({ role: "admin" });
+    for (const admin of admins) {
+        await Notification.create({
+            user: admin._id,
+            type: "seller",
+            message: `${user.firstName} ${user.lastName} registered as a ${user.role} and needs approval.`
+        });
+    }
+};
+
+// Tells the admins, and tells a new seller or deliverer what to do next.
+const welcome = async (user) => {
+    if (!needsApproval(user.role)) return;
+    await tellAdmins(user);
+    const message = user.role === "seller"
+        ? "Welcome! Upload your verification documents on your Profile page. You can list products once an admin approves you."
+        : "Welcome! Upload your verification documents on your Profile page. You will get delivery jobs once an admin approves you.";
+    await Notification.create({ user: user._id, type: "seller", message });
+    // Email never blocks registration.
+    sendMail({ to: user.email, subject: "Upload your BuyNest verification documents", text: message })
+        .catch((error) => console.error("Welcome email failed:", error.message));
+};
+
 const register = async (req, res) => {
     try {
         const {firstName,middleName, lastName, email, phoneNumber,password, role } = req.body;
@@ -31,31 +58,13 @@ const register = async (req, res) => {
         await user.save();
         if (!isAdminRequest) await sendVerification(user).catch((error) => console.error("Verification failed:", error.message));
 
-        if (safeRole === "seller" || safeRole === "deliverer") {
-            const admins = await User.find({ role: "admin"  });
-
-            for (const admin of admins) {
-
-                await Notification.create({ 
-                        user: admin._id,
-                        type: "seller",
-                        message: `${firstName} ${lastName} registered as a ${safeRole} and needs approval.`
-                    });   }  }
-
         // An admin creating an account stays logged in as themselves.
         if (isAdminRequest) {
+            await tellAdmins(user);
             return res.status(201).json({ message: "User Registered successfully" });
         }
 
-        if (safeRole !== "buyer") {
-            const message = safeRole === "seller"
-                ? "Welcome! Upload your verification documents on your Profile page. You can list products once an admin approves you."
-                : "Welcome! Upload your verification documents on your Profile page. You will get delivery jobs once an admin approves you.";
-            await Notification.create({ user: user._id, type: "seller", message });
-            // Email never blocks registration.
-            sendMail({ to: email, subject: "Upload your BuyNest verification documents", text: message })
-                .catch((error) => console.error("Welcome email failed:", error.message));
-        }
+        await welcome(user);
 
         const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
@@ -126,7 +135,7 @@ const googleLogin = async (req, res) => {
 
   try {
 
-    const { credential } = req.body;
+    const { credential, role, phoneNumber } = req.body;
 
     const ticket = await client.verifyIdToken({
       idToken: credential,
@@ -143,15 +152,25 @@ const googleLogin = async (req, res) => {
     let user = await User.findOne({ email });
 
 
+    // The chosen role only counts for a new account. Existing accounts keep theirs.
     if (!user) {
+      const newRole = needsApproval(role) ? role : "buyer";
+      const phone = typeof phoneNumber === "string" ? phoneNumber.trim() : "";
+      if (needsApproval(newRole) && !phone) {
+        return res.status(400).json({ message: "Enter your phone number first" });
+      }
       user = await User.create({
         firstName: given_name || name,
         lastName: family_name || "",
         email,
         googleId,
         profileImage: picture,
-        role: "buyer"
-      });  }
+        phoneNumber: phone || undefined,
+        role: newRole,
+        emailVerified: true
+      });
+      await welcome(user);
+    }
 
     // Google proves who owns the address. A password set before that proof may be someone else's.
     if (user.emailVerified === false) {

@@ -2,6 +2,7 @@ import toast from "react-hot-toast";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
+import { GoogleLogin } from "@react-oauth/google";
 import { AuthContext } from "../context/AuthContext";
 import { homeFor } from "../utils/roles";
 
@@ -42,6 +43,19 @@ function Register() {
       console.log(err.response?.data || err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const signUpWithGoogle = async ({ credential }) => {
+    setError("");
+    try {
+      const res = await API.post("/auth/google", { credential, role: form.role, phoneNumber: form.phoneNumber });
+      const { role } = res.data.user;
+      if (role !== form.role) toast(`You already have a ${role} account, so we signed you in to it.`);
+      login(res.data.token);
+      navigate(homeFor(role), { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "Google sign-up failed");
     }
   };
 
@@ -221,6 +235,13 @@ function Register() {
               "Create Account"
             )}
           </button>
+
+          <p className="text-center text-sm text-gray-400">
+            or use Google. Choose your role first{form.role !== "buyer" && " and enter your phone number"}.
+          </p>
+          <div className="flex justify-center">
+            <GoogleLogin text="signup_with" onSuccess={signUpWithGoogle} onError={() => setError("Google sign-up failed")} />
+          </div>
 
           <p className="pt-1 text-center text-sm text-gray-500">
             Already have an account?{" "}
