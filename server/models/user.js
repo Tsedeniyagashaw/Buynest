@@ -32,6 +32,7 @@ const userSchema = new mongoose.Schema(
              default:null
         },
         googleId: String,
+        lastStatement: String, // month of the last statement emailed, such as 2026-12
         emailVerified: Boolean, // missing on accounts made before verification existed
         verifyTokenHash: { type: String, select: false },
         verifyTokenExpires: { type: Date, select: false },

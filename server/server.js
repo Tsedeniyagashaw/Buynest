@@ -31,6 +31,7 @@ const { startEarnings } = require("./utils/earnings");
 
 const payoutRoutes = require("./routes/payoutRoutes");
 const { startPayouts } = require("./utils/payouts");
+const { startStatements } = require("./utils/statements");
 
 const contactRoutes = require("./routes/contactRoutes");
 const { startShipDeadlines } = require("./utils/shipDeadlines");
@@ -82,6 +83,7 @@ mongoose
         startAssignment();
         startEarnings();
         startPayouts();
+        startStatements();
         startShipDeadlines();
         startClaims();
     })
