@@ -34,6 +34,7 @@ import ProtectedRoute from "./pages/ProtectedRoute"
 import Reports from "./pages/Reports"
 import { AdminPayments, AdminInventory, AdminReviews, AdminSubscribers } from "./pages/admin/Monitor"
 import { SellerPayments, SellerInventory, SellerReviews } from "./pages/seller/Monitor"
+import Deliverer from "./pages/Deliverer"
 import StorefrontRoute from "./pages/StorefrontRoute"
 
 
@@ -75,6 +76,7 @@ function App() {
 />
   </Route>
 
+     <Route path="/deliverer" element={<ProtectedRoute role="deliverer"><Deliverer /></ProtectedRoute>} />
      <Route path="/admin"  element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminHome />} />
         <Route path="users" element={<Users />} />

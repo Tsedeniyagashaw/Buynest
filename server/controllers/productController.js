@@ -1,5 +1,6 @@
 const Product = require("../models/Product");
 const User = require("../models/user");
+const { hiddenSellerIds } = require("../utils/sellers");
 const escapeRegex = require("../utils/escapeRegex");
 
 
@@ -58,7 +59,8 @@ const getProducts = async (req, res) => {
 
    const products = await Product.find({
     ...keyword,
-    isActive: { $ne: false }
+    isActive: { $ne: false },
+    seller: { $nin: await hiddenSellerIds() }
 })
             .populate("seller", "role");
 
@@ -73,14 +75,15 @@ const getProducts = async (req, res) => {
 const getProductById = async( req, res) => {
     try {
         const product = await Product.findById(req.params.id).populate(
-            "seller", "firstName lastName"
+            "seller", "firstName lastName isBlocked approvalRevoked"
         );
-
-        if(!product){
+        if(!product || product.seller?.isBlocked || product.seller?.approvalRevoked){
             return res.status(404).json({ message: "Product Not Found"});
 
         }
-        res.json(product);
+        const data = product.toObject();
+        if (data.seller) { delete data.seller.isBlocked; delete data.seller.approvalRevoked; }
+        res.json(data);
 
     }catch (error){
         res.status(500).json({ message: error.message });
@@ -90,7 +93,7 @@ const getProductById = async( req, res) => {
 
 const getNewProducts = async (req, res) => {
     try {
-        const products = await Product.find({ isActive: { $ne: false } })
+        const products = await Product.find({ isActive: { $ne: false }, seller: { $nin: await hiddenSellerIds() } })
             .sort({ createdAt: -1 }) 
             .limit(8);
 

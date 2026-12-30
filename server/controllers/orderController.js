@@ -2,6 +2,12 @@ const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const Notification = require("../models/Notification");
+const { hiddenSellerIds } = require("../utils/sellers");
+const emails = require("../utils/orderEmails");
+const { refundOrder } = require("../utils/refunds");
+const Delivery = require("../models/Delivery");
+const { assignWaiting } = require("../utils/assign");
+const zones = require("../utils/zones");
 const crypto = require("crypto");
 const { FULFILLABLE, sellerView } = require("../utils/orderStatus");
 
@@ -22,6 +28,10 @@ const createOrder = async (req, res) => {
       shippingAddress[field] = value.trim();
     }
 
+    const subcity = req.body.shippingAddress.subcity;
+    if (!zones.includes(subcity)) return res.status(400).json({ message: "Choose your sub-city" });
+    shippingAddress.subcity = subcity;
+
     const cart = await Cart.findOne({ user: req.user.id })
       .populate("items.product", "name price seller category image isActive");
 
@@ -31,11 +41,13 @@ const createOrder = async (req, res) => {
       });
     }
 
+    const hidden = new Set((await hiddenSellerIds()).map(String));
+
     // Reserve stock one item at a time. The filter makes each update atomic,
     // so two buyers cannot both take the last unit.
     for (const item of cart.items) {
       const product = item.product;
-      const result = product && product.isActive !== false
+      const result = product && product.isActive !== false && !hidden.has(String(product.seller))
         ? await Product.updateOne(
             { _id: product._id, stock: { $gte: item.quantity } },
             { $inc: { stock: -item.quantity } })
@@ -98,6 +110,8 @@ const buyerTransition = (from, changes) => async (req, res) => {
       return res.status(400).json({ message: `Only your own ${from} orders can do this` });
     }
     if (order.status === "cancelled") await restock(order.orderItems);
+    if (order.status === "paid") emails.emailSellers(order);
+    emails.emailBuyer(order, order.status);
     res.json(order);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -110,7 +124,38 @@ const payOrder = buyerTransition("pending", () => ({
   paymentReference: `DEMO-${crypto.randomUUID()}`,
   paidAt: new Date(),
 }));
-const cancelOrder = buyerTransition("pending", () => ({ status: "cancelled" }));
+const cancelPending = buyerTransition("pending", () => ({ status: "cancelled" }));
+
+// A paid order can be cancelled until any seller ships. The refund then starts by itself.
+const cancelOrder = async (req, res) => {
+  try {
+    const mine = { _id: req.params.id, user: req.user.id };
+    const found = await Order.findOne(mine);
+    if (found?.status !== "paid") return cancelPending(req, res);
+
+    // One atomic step, so it cannot cross with a seller marking it shipped.
+    const order = await Order.findOneAndUpdate(
+      { ...mine, status: "paid", "orderItems.fulfillment": { $exists: false } },
+      { status: "cancelled", ...(found.paymentReference && { $addToSet: { extraPayments: found.paymentReference } }) },
+      { returnDocument: "after" });
+    if (!order) return res.status(400).json({ message: "This order has already been shipped" });
+
+    await restock(order.orderItems);
+    await Delivery.deleteMany({ order: order._id });
+    await Notification.insertMany(order.orderItems.map((item) => ({
+      user: item.seller,
+      type: "order",
+      order: order._id,
+      message: `Order cancelled, do not ship "${item.name}"`,
+    })));
+    emails.emailBuyer(order, "cancelled");
+    // The scheduled job retries if this fails.
+    await refundOrder(order).catch((error) => console.error("Refund failed:", error.message));
+    res.json(await Order.findOne(mine));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 // Move the whole order forward once every item has reached that stage.
 const advanceOrder = async (id) => {
@@ -143,6 +188,8 @@ const confirmDelivery = async (req, res) => {
         { arrayFilters: [{ "i.fulfillment": "shipped" }] });
     }
     await advanceOrder(order._id);
+    await Delivery.updateMany({ order: order._id, status: "picked_up" }, { status: "delivered" });
+    emails.emailBuyer(order, "delivered");
     res.json(await Order.findOne(mine));
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -186,11 +233,13 @@ const updateOrderStatus = async (req, res) => {
       return res.status(400).json({ message: "You can only mark a paid order as shipped" });
     }
 
-    await Order.updateOne(
-      { _id: order._id, status: "paid" },
-      { $set: { "orderItems.$[i].fulfillment": "shipped" } },
-      { arrayFilters: [{ "i.seller": req.user.id, "i.fulfillment": { $exists: false } }] });
-    await advanceOrder(order._id);
+    // Ask for a deliverer. The items count as shipped when the deliverer collects them.
+    const code = () => String(crypto.randomInt(100000, 1000000));
+    await Delivery.updateOne(
+      { order: order._id, seller: req.user.id },
+      { $setOnInsert: { buyer: order.user, zone: order.shippingAddress?.subcity, status: "waiting", pickupCode: code(), dropoffCode: code() } },
+      { upsert: true });
+    await assignWaiting();
 
     const updatedOrder = await Order.findById(order._id)
       .populate("user", "firstName lastName email");
@@ -272,4 +321,4 @@ const getSellerAnalytics = async (req, res) => {
 };
 
 
-module.exports = { restock, createOrder, getMyOrders, getSellerOrders, updateOrderStatus, getSellerAnalytics, payOrder, cancelOrder, confirmDelivery };
+module.exports = { advanceOrder, restock, createOrder, getMyOrders, getSellerOrders, updateOrderStatus, getSellerAnalytics, payOrder, cancelOrder, confirmDelivery };

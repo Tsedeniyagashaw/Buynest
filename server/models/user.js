@@ -37,13 +37,16 @@ const userSchema = new mongoose.Schema(
         profileImage: String,
         role: {
             type: String,
-            enum: ["buyer", "seller", "admin"],
+            enum: ["buyer", "seller", "admin", "deliverer"],
             default: "buyer"
         },
+        zone: String,
+        available: { type: Boolean, default: false },
         isApproved:{
             type: Boolean,
             default: false
         },
+        approvalRevoked: { type: Boolean, default: false },
         isBlocked: {
     type: Boolean,
     default: false

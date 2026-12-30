@@ -9,6 +9,7 @@ const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const Notification = require("../models/Notification");
 const chapa = require("../utils/chapa");
+const emails = require("../utils/orderEmails");
 const { webhook } = require("../controllers/paymentController");
 const { expireOrders } = require("../utils/expireOrders");
 const { getCart } = require("../controllers/cartController");
@@ -40,6 +41,8 @@ beforeEach(() => {
   process.env.CHAPA_WEBHOOK_SECRET = "hook-secret";
   delete process.env.ORDER_EXPIRY_HOURS;
   mock.method(chapa, "isEnabled", () => true);
+  mock.method(emails, "emailBuyer", () => {});
+  mock.method(emails, "emailSellers", () => {});
 });
 
 test("webhook rejects a wrong signature, or a missing secret", async () => {
@@ -72,19 +75,25 @@ test("webhook asks for a retry when verification is not successful yet", async (
   assert.strictEqual(await call(event), 503);
 });
 
-test("a payment on a cancelled order is flagged for refund once", async () => {
-  const cancelled = order({ status: "cancelled" });
+test("a payment on a cancelled order is refunded once, without asking an admin", async () => {
+  const cancelled = order({ status: "cancelled", extraPayments: ["CH1"] });
   mock.method(Order, "findOne", async () => cancelled);
   mock.method(chapa, "verify", async () => paid);
   mock.method(Order, "findOneAndUpdate", async () => null);
   mock.method(Order, "findById", async () => cancelled);
   let first = true;
-  mock.method(Order, "updateOne", async () => { const modifiedCount = first ? 1 : 0; first = false; return { modifiedCount }; });
-  mock.method(User, "find", async () => [{ _id: "admin1" }]);
+  mock.method(Order, "updateOne", async (filter, update) => {
+    if (!update.$addToSet?.extraPayments) return { modifiedCount: 1 };
+    const modifiedCount = first ? 1 : 0;
+    first = false;
+    return { modifiedCount };
+  });
+  const refund = mock.method(chapa, "refund", async () => ({ status: "PENDING", chapa_reference: "REF1" }));
   const notify = mock.method(Notification, "insertMany", async () => []);
   await call(event);
   await call(event);
-  assert.strictEqual(notify.mock.callCount(), 1);
+  assert.strictEqual(refund.mock.callCount(), 1);
+  assert.strictEqual(notify.mock.callCount(), 0);
 });
 
 test("an old unpaid order is cancelled and its stock returned", async () => {

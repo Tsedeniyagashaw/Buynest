@@ -33,7 +33,7 @@ const getAdminProfile = async (req,res) => {
 const getPendingSellers = async (req, res) => {
     try {
         const sellers = await User.find({
-            role: "seller",
+            role: { $in: ["seller", "deliverer"] },
             isApproved: false
         }).select("-password");
         res.json(sellers);
@@ -56,6 +56,7 @@ const approveSeller = async (req, res) => {
             });
         }
 
+        seller.approvalRevoked = !req.body.isApproved && (seller.isApproved || seller.approvalRevoked);
         seller.isApproved = req.body.isApproved;
 
         await seller.save();
@@ -90,7 +91,7 @@ const getAllOrders =async (req, res) => {
 
 const getAllSellers = async (req, res) => {
     try {
-        const sellers = await User.find({ role: "seller" })
+        const sellers = await User.find({ role: { $in: ["seller", "deliverer"] } })
             .select("-password");
 
         res.json(sellers);

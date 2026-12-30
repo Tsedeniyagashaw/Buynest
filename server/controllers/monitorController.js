@@ -3,6 +3,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Review = require("../models/Review");
 const Subscriber = require("../models/Subscriber");
+const chapa = require("../utils/chapa");
 const { sellerView, FULFILLABLE } = require("../utils/orderStatus");
 
 const handle = (work) => async (req, res) => {
@@ -23,14 +24,19 @@ const adminPayments = handle(async (req, res) => {
   ] }).sort({ createdAt: -1 }).limit(500).populate("user", "firstName lastName").lean();
   res.json(orders.map((o) => ({
     _id: String(o._id), buyer: name(o.user), total: o.totalPrice, status: o.status,
-    reference: o.paymentReference || "", date: o.paidAt || o.createdAt, refunds: owed(o),
+    reference: o.paymentReference || "", date: o.paidAt || o.createdAt, refunds: owed(o), refundFailed: (o.refunds || []).some((r) => r.status === "failed"),
   })));
 });
 
-// The admin refunds the money in Chapa, then records it here.
+// For refunds that failed automatically: the admin refunds in Chapa, then records it here.
 const markRefunded = handle(async (req, res) => {
   const order = await Order.findById(req.params.id);
   if (!order || !owed(order).length) return res.status(400).json({ message: "Nothing to refund on this order" });
+  // Refunding by hand while the automatic refund is still running could pay the buyer twice.
+  const automatic = owed(order).some((ref) => order.refunds?.find((r) => r.reference === ref)?.status !== "failed");
+  if (automatic && chapa.isEnabled()) {
+    return res.status(409).json({ message: "This refund is being processed automatically" });
+  }
   await Order.updateOne({ _id: order._id }, { $addToSet: { refundedPayments: { $each: owed(order) } } });
   res.json({ message: "Marked as refunded" });
 });

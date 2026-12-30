@@ -65,6 +65,7 @@ const orderSchema = new mongoose.Schema(
       fullName: String,
       phone: String,
       city: String,
+      subcity: String,
       address: String,
     },
 
@@ -74,6 +75,8 @@ const orderSchema = new mongoose.Schema(
     // Payments that need refunding, such as one made after the order was cancelled.
     extraPayments: [String],
     refundedPayments: [String], // those the admin has already refunded
+    // Progress of the automatic refund of each payment in extraPayments.
+    refunds: [{ _id: false, reference: String, chapaReference: String, status: String, attempts: Number, error: String }],
     paidAt: Date,
 
     status: {

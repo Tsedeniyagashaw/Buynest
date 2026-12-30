@@ -1,5 +1,6 @@
 const Order = require("../models/Order");
 const chapa = require("./chapa");
+const emails = require("./orderEmails");
 const { settle } = require("../controllers/paymentController");
 const { restock } = require("../controllers/orderController");
 
@@ -33,6 +34,7 @@ const expireOrders = async (now = new Date()) => {
         { returnDocument: "after" });
       if (!result) continue;
       await restock(result.orderItems);
+      emails.emailBuyer(result, "cancelled");
       cancelled++;
     } catch (error) {
       console.error(`Could not expire order ${order._id}:`, error.message);

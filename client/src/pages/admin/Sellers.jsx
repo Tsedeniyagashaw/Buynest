@@ -155,6 +155,7 @@ function Sellers() {
 
                         <div className="min-w-0">
                           <p className="font-medium text-gray-900">
+                            {seller.role === "deliverer" && <span className="mr-1 text-xs">[Deliverer]</span>}
                             {`${seller.firstName || ""} ${seller.lastName || ""}`.trim() ||
                               "Unnamed seller"}
                           </p>

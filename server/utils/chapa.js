@@ -1,3 +1,5 @@
+const crypto = require("crypto");
+
 // Chapa API v2 (https://docs.chapa.global), test mode only.
 const BASE_URL = "https://api.chapa.global/v2";
 
@@ -53,4 +55,16 @@ const startCheckout = ({ reference, amount, customer, orderId }) => {
 
 const verify = (reference) => request(`/payments/${encodeURIComponent(reference)}/verify`);
 
-module.exports = { returnUrl, isEnabled, startCheckout, verify, internationalPhone };
+// Full refund. The key makes a repeated request harmless.
+const refund = (paymentReference) => {
+  const id = crypto.createHash("sha256").update(paymentReference).digest("hex").slice(0, 18);
+  return request("/refunds", {
+    method: "POST",
+    headers: { "Idempotency-Key": `refund-${id}` },
+    body: JSON.stringify({ payment_reference: paymentReference, merchant_reference: `RF${id}` }),
+  });
+};
+
+const verifyRefund = (reference) => request(`/refunds/${encodeURIComponent(reference)}/verify`);
+
+module.exports = { refund, verifyRefund, returnUrl, isEnabled, startCheckout, verify, internationalPhone };

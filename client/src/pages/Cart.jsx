@@ -8,7 +8,7 @@ function Cart() {
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const [address, setAddress] = useState({ fullName: "", phone: "", city: "", address: "" });
+  const [address, setAddress] = useState({ fullName: "", phone: "", city: "Addis Ababa", subcity: "", address: "" });
   const [placing, setPlacing] = useState(false);
 
   // Start with the name and phone from the profile.
@@ -149,7 +149,11 @@ function Cart() {
       </p>
       <form onSubmit={handleCheckout} className="mt-6 space-y-3">
         <h2 className="text-lg font-bold text-gray-900">Delivery address</h2>
-        {[["fullName", "Full name", "name"], ["phone", "Phone number", "tel"], ["city", "City", "address-level2"], ["address", "Sub-city, woreda, house number or landmark", "street-address"]].map(([field, label, autoComplete]) => (
+        <select required aria-label="Sub-city" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={address.subcity} onChange={(e) => setAddress({ ...address, subcity: e.target.value })}>
+          <option value="">Choose your sub-city</option>
+          {["Addis Ketema", "Akaky Kaliti", "Arada", "Bole", "Gullele", "Kirkos", "Kolfe Keranio", "Lemi Kura", "Lideta", "Nifas Silk-Lafto", "Yeka"].map((z) => <option key={z}>{z}</option>)}
+        </select>
+        {[["fullName", "Full name", "name"], ["phone", "Phone number", "tel"], ["city", "City", "address-level2"], ["address", "Woreda, house number or landmark", "street-address"]].map(([field, label, autoComplete]) => (
           <label key={field} className="block text-sm text-gray-700">
             {label}
             <input required maxLength={200} autoComplete={autoComplete} type={field === "phone" ? "tel" : "text"} value={address[field]}

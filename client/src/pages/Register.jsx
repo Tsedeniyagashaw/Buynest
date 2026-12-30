@@ -193,6 +193,7 @@ function Register() {
             >
               <option value="buyer">Buyer</option>
               <option value="seller">Seller</option>
+              <option value="deliverer">Deliverer</option>
             </select>
           </div>
 

@@ -1,6 +1,7 @@
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import DeliveryCode from "../components/DeliveryCode";
 import ReviewModal from "../components/ReviewModal";
 
 function Orders() {
@@ -152,6 +153,7 @@ function Orders() {
               Deliver to {order.shippingAddress.fullName}, {order.shippingAddress.address}, {order.shippingAddress.city} ({order.shippingAddress.phone})
             </p>
           )}
+          <DeliveryCode order={order} label="Give this code to the deliverer when your parcel arrives" />
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
             <span className="mr-auto font-bold">Total ETB {order.totalPrice}</span>
             {order.status === "pending" && (
@@ -164,6 +166,14 @@ function Orders() {
                   {provider === "chapa" ? "Pay with Chapa (test)" : "Pay now (demo)"}
                 </button>
               </>
+            )}
+            {order.status === "paid" && !order.orderItems.some((i) => i.fulfillment) && (
+              <button className={light} disabled={busy === order._id} onClick={() => window.confirm("Cancel this order and get a refund?") && orderAction(order._id, "cancel")}>Cancel and refund</button>
+            )}
+            {order.status === "cancelled" && order.extraPayments?.length > 0 && (
+              <span className="text-sm text-gray-500">
+                {order.extraPayments.every((ref) => order.refundedPayments?.includes(ref)) ? "Refunded" : "Refund in progress"}
+              </span>
             )}
             {(order.status === "shipped" || order.orderItems.some((i) => i.fulfillment === "shipped")) && <button className={dark} onClick={() => orderAction(order._id, "confirm")}>Confirm delivery</button>}
           </div>

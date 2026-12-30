@@ -23,12 +23,12 @@ const register = async (req, res) => {
 
         // Public sign-up can only create buyers and sellers. Only a logged-in admin can create an admin.
         const isAdminRequest = req.user?.role === "admin";
-        const safeRole = isAdminRequest ? role : (role === "seller" ? "seller" : "buyer");
+        const safeRole = isAdminRequest ? role : (["seller", "deliverer"].includes(role) ? role : "buyer");
 
         const user = new User({ firstName, middleName, lastName, email, phoneNumber, password: hashedPassword, role: safeRole });
         await user.save();
 
-        if (safeRole === "seller") {
+        if (safeRole === "seller" || safeRole === "deliverer") {
             const admins = await User.find({ role: "admin"  });
 
             for (const admin of admins) {
@@ -36,7 +36,7 @@ const register = async (req, res) => {
                 await Notification.create({ 
                         user: admin._id,
                         type: "seller",
-                        message: `${firstName} ${lastName} registered as a seller and needs approval.`
+                        message: `${firstName} ${lastName} registered as a ${safeRole} and needs approval.`
                     });   }  }
 
         res.status(201).json({

@@ -34,8 +34,8 @@ function Login() {
       const role = res.data.user.role;
       if (role === "admin") {
         navigate("/admin", { replace: true });
-      } else if (role === "seller") {
-        navigate("/seller", { replace: true });
+      } else if (role === "seller" || role === "deliverer") {
+        navigate(`/${role}`, { replace: true });
       } else {
         navigate(from, { replace: true });
       }
@@ -128,8 +128,8 @@ function Login() {
 
                   if (role === "admin") {
                     navigate("/admin", { replace: true });
-                  } else if (role === "seller") {
-                    navigate("/seller", { replace: true });
+                  } else if (role === "seller" || role === "deliverer") {
+                    navigate(`/${role}`, { replace: true });
                   } else {
                     navigate(from, { replace: true });
                   }

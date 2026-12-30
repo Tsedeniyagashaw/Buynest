@@ -1,5 +1,6 @@
 const Product = require("../models/Product");
 const escapeRegex = require("../utils/escapeRegex");
+const { hiddenSellerIds } = require("../utils/sellers");
 const { groq, MODEL } = require("./client");
 
 const STOP = new Set("a an the for of to in on with and or i me my want need looking show find some any good best cheap affordable under below less than over above between birr etb price is are do you have buy get please".split(" "));
@@ -35,7 +36,7 @@ async function findProducts(f, limit = 24) {
     .map((w) => String(w).toLowerCase().replace(/(?<=\w{3})s$/, ""));
   const patterns = words.map((w) => new RegExp(`\\b${escapeRegex(w)}`, "i"));
 
-  const query = { isActive: { $ne: false }, stock: { $gt: 0 } };
+  const query = { isActive: { $ne: false }, stock: { $gt: 0 }, seller: { $nin: await hiddenSellerIds() } };
   const price = {};
   if (Number(f.minPrice) > 0) price.$gte = Number(f.minPrice);
   if (Number(f.maxPrice) > 0) price.$lte = Number(f.maxPrice);

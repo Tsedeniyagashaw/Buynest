@@ -1,3 +1,4 @@
+import DeliveryCode from "../../components/DeliveryCode";
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
@@ -276,12 +277,13 @@ function SellerOrders() {
                         </span>
 
                         <div className="relative">
+                          <DeliveryCode order={order} label="Pickup code for the deliverer" />
                           {order.status === "paid" && (
                           <button
                             onClick={() => updateStatus(order._id, "shipped")}
                             className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white"
                           >
-                            Mark as shipped
+                            Ready for pickup
                           </button>
                         )}
                         </div>

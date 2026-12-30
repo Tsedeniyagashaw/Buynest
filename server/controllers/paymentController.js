@@ -1,8 +1,9 @@
 const crypto = require("crypto");
 const Order = require("../models/Order");
 const User = require("../models/user");
-const Notification = require("../models/Notification");
 const chapa = require("../utils/chapa");
+const emails = require("../utils/orderEmails");
+const { refundOrder } = require("../utils/refunds");
 
 const fail = (res, error) => {
   console.error("Payment error:", error.message);
@@ -55,25 +56,24 @@ const settle = async (order, attempts = order.paymentAttempts) => {
       { _id: order._id, status: "pending" },
       { status: "paid", paymentReference: payment.chapa_reference, paidAt: new Date() },
       { returnDocument: "after" });
+    if (paid) {
+      emails.emailBuyer(paid, "paid");
+      emails.emailSellers(paid);
+    }
     return { order: paid || (await Order.findById(order._id)), status, payment };
   }
   return { order, status };
 };
 
-// Money arrived for an order that was cancelled, or already paid another way. Record it once and tell the admins.
+// Money arrived for an order that was cancelled, or already paid another way. Record it once and refund it.
 const flagExtraPayment = async (order, reference) => {
   const { modifiedCount } = await Order.updateOne(
     { _id: order._id, extraPayments: { $ne: reference } },
     { $addToSet: { extraPayments: reference } });
   if (!modifiedCount) return;
-  console.error(`Refund needed: extra payment ${reference} on order ${order._id}`);
-  const admins = await User.find({ role: "admin" });
-  await Notification.insertMany(admins.map((admin) => ({
-    user: admin._id,
-    type: "order",
-    order: order._id,
-    message: `Refund needed: extra payment ${reference} on order ${String(order._id).slice(-8)}`,
-  })));
+  console.log(`Refunding extra payment ${reference} on order ${order._id}`);
+  // Admins are only told if the automatic refund fails.
+  await refundOrder(await Order.findById(order._id));
 };
 
 const validSignature = (body, signature) => {

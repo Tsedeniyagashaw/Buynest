@@ -6,6 +6,7 @@ const Product = require("./models/Product");
 require("dotenv").config();
 const { webhook } = require("./controllers/paymentController");
 const { startOrderExpiry } = require("./utils/expireOrders");
+const { startRefunds } = require("./utils/refunds");
 
 
 const productRoutes = require("./routes/productRoutes");
@@ -22,6 +23,9 @@ const aiRoutes = require("./routes/aiRoutes");
 
 const newsletterRoutes = require("./routes/newsletterRoutes");
 
+const deliveryRoutes = require("./routes/deliveryRoutes");
+const { startAssignment } = require("./utils/assign");
+
 const app = express();
 
 // Behind a hosting proxy, set TRUST_PROXY=1 so rate limits see each visitor's own IP.
@@ -33,6 +37,7 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.post("/api/payments/chapa/webhook", express.raw({ type: "application/json" }), webhook);
 app.use(express.json());
 
+app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
@@ -54,6 +59,8 @@ mongoose
         // Give products created before stock tracking a starting quantity.
         await Product.updateMany({ stock: { $exists: false } }, { $set: { stock: 10 } });
         startOrderExpiry();
+        startRefunds();
+        startAssignment();
     })
     .catch((err) => console.log(err));
 

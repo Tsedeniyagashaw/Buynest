@@ -1,6 +1,8 @@
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 
+const { hiddenSellerIds } = require("../utils/sellers");
+
 const isValidQuantity = (q) => Number.isInteger(q) && q >= 1;
 
 // The cart with product details, dropping items whose product has been deleted.
@@ -22,7 +24,8 @@ const addToCart = async (req, res) => {
             return res.status(400).json({ message: "Quantity must be a whole number of at least 1" });
         }
         const product = await Product.findById(productId);
-        if (!product || product.isActive === false) {
+        if (!product || product.isActive === false ||
+            (await hiddenSellerIds()).some((id) => String(id) === String(product.seller))) {
             return res.status(404).json({ message: "Product is not available" });
         }
 

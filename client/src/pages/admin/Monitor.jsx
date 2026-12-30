@@ -12,7 +12,7 @@ export function AdminPayments() {
     ["Status", (r) => <span className="capitalize">{r.status}</span>],
     ["Reference", (r) => r.reference || "—"],
     ["Date", (r) => day(r.date)],
-    ["Refund", (r, reload) => r.refunds.length === 0 ? "—" : (
+    ["Refund", (r, reload) => r.refunds.length === 0 ? "—" : !r.refundFailed ? "Processing automatically" : (
       <button className={button} onClick={() => window.confirm(`Have you refunded ${r.refunds.join(", ")} in Chapa?`) &&
         reload(API.put(`/admin/payments/${r._id}/refunded`, null, auth()))}>
         Needed: {r.refunds.join(", ")}. Mark done
