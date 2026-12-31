@@ -1,4 +1,4 @@
-const { askAI } = require("../ai/agent");
+const { askAI, AMHARIC, isAmharic } = require("../ai/agent");
 const { findProducts, basicFilters } = require("../ai/smartSearch");
 
 const chatWithAI = async (req, res) => {
@@ -23,10 +23,13 @@ const chatWithAI = async (req, res) => {
     } catch (error) {
       console.error("AI ERROR:", error.message);
       const products = await findProducts(basicFilters(message), 4);
+      if (isAmharic(message)) {
+        return res.json({ response: products.length ? AMHARIC.found : AMHARIC.noMatch, products });
+      }
       res.json({
         response: products.length
-          ? "The assistant is unavailable right now, but these may help."
-          : "The assistant is unavailable right now. Try the search bar.",
+          ? "Here are some products that may suit you:"
+          : "Sorry, I couldn’t find a match. Try the search bar with fewer words.",
         products,
       });
     }

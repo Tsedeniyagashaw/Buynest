@@ -1,26 +1,9 @@
-const Product = require("../models/Product");
-const { hiddenSellerIds } = require("../utils/sellers");
-const escapeRegex = require("../utils/escapeRegex");
+const { findProducts } = require("./smartSearch");
 
+// Uses the same matching as the search bar, so "camera phone" works as two words, not one exact phrase.
 async function searchProducts({ keyword, category, maxPrice } = {}) {
-    // Only show products a buyer can actually purchase.
-    const query = { isActive: { $ne: false }, stock: { $gt: 0 }, seller: { $nin: await hiddenSellerIds() } };
-
-    if (keyword) {
-        const pattern = { $regex: escapeRegex(String(keyword)), $options: "i" };
-        query.$or = [{ name: pattern }, { description: pattern }, { category: pattern }];
-    }
-    if (category) {
-        query.category = { $regex: escapeRegex(String(category)), $options: "i" };
-    }
-    if (Number(maxPrice) > 0) {
-        query.price = { $lte: Number(maxPrice) };
-    }
-
-    return await Product.find(query)
-        .select("name description price image category stock averageRating")
-        .limit(10)
-        .lean();
+    const keywords = String(keyword || category || "").match(/[\p{L}\p{N}]+/gu) || [];
+    return findProducts({ keywords, category, maxPrice }, 10);
 }
 
 module.exports = {
