@@ -17,7 +17,7 @@ function Earnings() {
   return (
     <section className="space-y-3 p-4">
       <h2 className="text-xl font-bold">Earnings</h2>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {stats.map(([label, value]) => <div key={label} className="rounded-2xl border border-gray-200 p-3"><p className="font-bold">ETB {value}</p><p className="text-xs text-gray-500">{label}</p></div>)}
       </div>
       <Payouts />

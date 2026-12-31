@@ -1,3 +1,4 @@
+import ask from "../utils/ask";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import API from "../services/api";
@@ -19,12 +20,12 @@ function Returns({ role = "buyer" }) {
     return () => clearInterval(timer);
   }, []);
 
-  const act = async (id, action, ask) => {
+  const act = async (id, action, question) => {
     let note;
-    if (ask) {
-      note = window.prompt(ask);
+    if (question) {
+      note = await ask(question, { input: true, confirmLabel: "Send" });
       if (!note) return;
-    } else if (!window.confirm("Are you sure?")) return;
+    } else if (!(await ask("Are you sure?"))) return;
     try {
       await API.put(`/returns/${id}`, { action, note }, auth());
       await load();

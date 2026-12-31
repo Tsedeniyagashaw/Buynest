@@ -8,7 +8,7 @@ function Cart() {
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const [address, setAddress] = useState({ fullName: "", phone: "", city: "Addis Ababa", subcity: "", address: "" });
+  const [address, setAddress] = useState({ fullName: "", phone: "", city: "Addis Ababa", subcity: localStorage.getItem("zone") || "", address: "" });
   const [placing, setPlacing] = useState(false);
 
   // Start with the name and phone from the profile.

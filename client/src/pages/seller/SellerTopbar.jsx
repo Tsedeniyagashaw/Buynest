@@ -5,14 +5,17 @@ import { useSearch } from "../../context/SearchContext";
 import { Search, Bell, User, ChevronDown, Settings, LogOut, HelpCircle, MessageSquare, X, CheckCircle, AlertCircle, ShoppingBag, Package, Truck } from "lucide-react";
 import UserMenu from "../../components/UserMenu";
 import ThemeToggle from "../../components/ThemeToggle";
+import { useNavigate } from "react-router-dom";
+import pageFor from "../../utils/notificationPage";
 
 function SellerTopbar({ onMenu }) {
   const [user, setUser] = useState(null);
-  const { search, setSearch } = useSearch();
+  const { search, setSearch, searchable } = useSearch();
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const navigate = useNavigate();
   
   const notificationRef = useRef(null);
   const profileRef = useRef(null);
@@ -133,7 +136,7 @@ function SellerTopbar({ onMenu }) {
         <button type="button" onClick={onMenu} aria-label="Open menu" className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 hover:bg-gray-100 md:hidden">
           <Menu className="h-5 w-5" />
         </button>
-        <div className="min-w-0 flex-1 max-w-xl">
+        <div className={`min-w-0 flex-1 max-w-xl ${searchable ? "" : "invisible"}`}>
           <div className={`
             relative flex items-center transition-all duration-200
             ${isSearchFocused ? 'ring-2 ring-violet-500 ring-opacity-50' : ''}
@@ -216,7 +219,11 @@ function SellerTopbar({ onMenu }) {
                     notifications.map((notification, index) => (
                       <div
                         key={notification._id}
-                        onClick={() => markAsRead(notification._id)}
+                        onClick={() => {
+                          markAsRead(notification._id);
+                          setShowNotifications(false);
+                          navigate(pageFor(notification));
+                        }}
                         className={`
                           px-4 py-3 border-b border-gray-50 cursor-pointer 
                           transition-all duration-200 hover:bg-gray-50

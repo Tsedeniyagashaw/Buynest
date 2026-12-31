@@ -2,7 +2,7 @@ import ThemeToggle from "./ThemeToggle";
 import logo from "../assets/logo.png";
 import logosm from "../assets/logosm.png";
 import { FiShoppingCart, FiMenu, FiHeart, FiSearch } from "react-icons/fi";
-import { Link, useNavigate, NavLink } from "react-router-dom";
+import { Link, useNavigate, useLocation, NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import API from "../services/api";
 import UserMenu from "./UserMenu";
@@ -12,6 +12,7 @@ function Header({ onMenuToggle, menuOpen }) {
   const [cartCount, setCartCount] = useState(0);
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const onHome = useLocation().pathname === "/"; // the home page has its own large search
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -137,7 +138,7 @@ function Header({ onMenuToggle, menuOpen }) {
           <img src={logosm} alt="BuyNest" className="h-8 object-contain lg:hidden" />
           <img src={logo} alt="BuyNest" className="hidden h-12 object-contain lg:block" />
         </Link>
-        <div className="order-last w-full md:order-none md:w-auto md:flex-1 md:px-6 lg:px-19">
+        <div className={`order-last w-full md:order-none md:w-auto md:flex-1 md:px-6 lg:px-19 ${onHome ? "hidden md:invisible md:block" : ""}`}>
           <div className="relative">
             <button type="button" aria-label="Search" onClick={() => handleSearch({ key: "Enter" })} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black">
               <FiSearch />
@@ -163,7 +164,7 @@ function Header({ onMenuToggle, menuOpen }) {
           <NavLink to="/cart" aria-label={`Cart, ${cartCount} items`} title="Cart" className={({ isActive }) => `relative p-1 hover:text-black block border-b-2 ${isActive ? "border-brand" : "border-transparent"}`}>
             <FiShoppingCart className="text-xl" />
             {cartCount > 0 && (
-              <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-weaver px-1 text-[10px] font-bold text-[#1d2430]">
                 {cartCount > 99 ? "99+" : cartCount}
               </span>
             )}

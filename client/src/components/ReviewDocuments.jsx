@@ -1,3 +1,4 @@
+import ask from "../utils/ask";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import API from "../services/api";
@@ -23,7 +24,7 @@ function ReviewDocuments({ person, onClose }) {
     }
   };
   const sendBack = async () => {
-    const note = window.prompt("What needs fixing?");
+    const note = await ask("What needs fixing?", { input: true, confirmLabel: "Send back" });
     if (!note) return;
     await API.post(`/files/documents/user/${person._id}/reject`, { note }, auth())
       .then(() => { toast.success("Sent back"); onClose(); }).catch(fail);

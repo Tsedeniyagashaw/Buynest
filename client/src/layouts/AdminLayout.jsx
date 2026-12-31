@@ -1,3 +1,4 @@
+import useStackedTables from "../utils/useStackedTables";
 import { useCallback, useState } from "react";
 import MobileDrawer from "../components/MobileDrawer";
 import Sidebar from "../pages/admin/Sidebar";
@@ -6,6 +7,7 @@ import { Outlet } from "react-router-dom";
 import { SearchProvider } from "../context/SearchContext";
 
 function AdminLayout() {
+  const mainRef = useStackedTables();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   return (
@@ -22,7 +24,7 @@ function AdminLayout() {
           <Topbar onMenu={() => setMenuOpen(true)} />
 
           {/* Page content */}
-          <main className="flex-1 overflow-y-auto p-2 md:p-6">
+          <main ref={mainRef} className="flex-1 overflow-y-auto p-2 md:p-6">
             <Outlet />
           </main>
 

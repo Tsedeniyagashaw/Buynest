@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 
 function Topbar({ onMenu }) {
   const [admin, setAdmin] = useState(null);
-  const { search, setSearch } = useSearch();
+  const { search, setSearch, searchable } = useSearch();
   const [user, setUser] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -200,7 +200,7 @@ function Topbar({ onMenu }) {
       </div>
 
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2 md:gap-3">
-        <div className="relative min-w-0 flex-1 md:max-w-xs">
+        <div className={`relative min-w-0 flex-1 md:max-w-xs ${searchable ? "" : "invisible"}`}>
           <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
 
           <input

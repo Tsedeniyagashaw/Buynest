@@ -1,3 +1,4 @@
+import ask from "../../utils/ask";
 import API from "../../services/api";
 import DataPage from "../../components/DataPage";
 import { auth, birr, day } from "../../utils/format";
@@ -13,7 +14,7 @@ export function AdminPayments() {
     ["Reference", (r) => r.reference || "—"],
     ["Date", (r) => day(r.date)],
     ["Refund", (r, reload) => r.refunds.length === 0 ? "—" : !r.refundFailed ? "Processing automatically" : (
-      <button className={button} onClick={() => window.confirm(`Have you refunded ${r.refunds.join(", ")} in Chapa?`) &&
+      <button className={button} onClick={async () => (await ask(`Have you refunded ${r.refunds.join(", ")} in Chapa?`)) &&
         reload(API.put(`/admin/payments/${r._id}/refunded`, null, auth()))}>
         Needed: {r.refunds.join(", ")}. Mark done
       </button>
@@ -39,7 +40,7 @@ export function AdminReviews() {
     ["Comment", (r) => r.comment],
     ["Date", (r) => day(r.date)],
     ["", (r, reload) => (
-      <button className={button} onClick={() => window.confirm("Remove this review for good?") &&
+      <button className={button} onClick={async () => (await ask("Remove this review for good?")) &&
         reload(API.delete(`/admin/reviews/${r._id}`, auth()))}>Remove</button>
     )],
   ]} />;

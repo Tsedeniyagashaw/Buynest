@@ -1,9 +1,8 @@
 import toast from "react-hot-toast";
-import Button from "./Button";
 import API from "../services/api";
 import { Link } from "react-router-dom";
 import prod from "../../public/images.jfif";
-import { FiShoppingCart, FiStar, FiHeart } from "react-icons/fi";
+import { FiPlus, FiHeart } from "react-icons/fi";
 import { useEffect, useState } from "react";
 
 function ProductCard({ product }) {
@@ -124,29 +123,23 @@ function ProductCard({ product }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        {product.numReviews > 0 && (
-          <p className="mb-1 flex items-center gap-1 text-xs text-gray-500">
-            <FiStar className="fill-yellow-400 text-yellow-400" />
-            {Number(product.averageRating).toFixed(1)} ({product.numReviews})
-          </p>
-        )}
-
         <Link to={`/products/${product._id}`}>
           <h2 className="line-clamp-1 text-sm font-semibold sm:text-base text-gray-900 transition hover:text-gray-600">
             {product.name}
           </h2>
         </Link>
 
-        <p className="mb-3 mt-2 text-base font-bold sm:text-lg text-gray-900">ETB {product.price}</p>
-
-        <Button
-          onClick={() => handleAddToCart(product._id)}
-          disabled={product.stock === 0}
-          className="mt-auto w-full"
-        >
-          <FiShoppingCart size={16} />
-          {product.stock === 0 ? "Out of stock" : "Add to cart"}
-        </Button>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-2">
+          <p className="whitespace-nowrap text-base font-bold text-gray-900 sm:text-lg">ETB {product.price}</p>
+          {product.stock === 0 ? (
+            <span className="text-xs text-gray-500">Out of stock</span>
+          ) : (
+            <button type="button" onClick={() => handleAddToCart(product._id)} aria-label={`Add ${product.name} to cart`} title="Add to cart"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-dark">
+              <FiPlus size={20} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

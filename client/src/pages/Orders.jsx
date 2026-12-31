@@ -1,8 +1,10 @@
+import ask from "../utils/ask";
 import toast from "react-hot-toast";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 import API from "../services/api";
 import DeliveryCode from "../components/DeliveryCode";
+import OrderTracker from "../components/OrderTracker";
 import ReviewModal from "../components/ReviewModal";
 import ReportProblem from "../components/ReportProblem";
 import { downloadReceipt } from "../utils/receipt";
@@ -140,6 +142,7 @@ function Orders() {
             <span className="text-gray-500">Order {order._id.slice(-8)}</span>
             <span className="rounded-full bg-gray-100 px-3 py-0.5 font-medium capitalize">{order.status}</span>
           </div>
+          <OrderTracker order={order} />
           <ul className="my-3 space-y-3">
             {order.orderItems.map((item) => (
               <li key={item.product} className="flex items-center gap-3">
@@ -163,7 +166,7 @@ function Orders() {
               Deliver to {order.shippingAddress.fullName}, {order.shippingAddress.address}, {order.shippingAddress.city} ({order.shippingAddress.phone})
             </p>
           )}
-          <DeliveryCode order={order} label="Give this code to the deliverer when your parcel arrives" />
+          <DeliveryCode large order={order} label="Give this code to the deliverer when your parcel arrives" />
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
             <span className="mr-auto font-bold">Total ETB {order.totalPrice}{order.deliveryFee > 0 && <small className="block font-normal text-gray-500">includes ETB {order.deliveryFee} delivery</small>}</span>
             {order.paidAt && (
@@ -181,7 +184,7 @@ function Orders() {
               </>
             )}
             {order.status === "paid" && !order.orderItems.some((i) => i.fulfillment) && (
-              <button className={light} disabled={busy === order._id} onClick={() => window.confirm("Cancel this order and get a refund?") && orderAction(order._id, "cancel")}>Cancel and refund</button>
+              <button className={light} disabled={busy === order._id} onClick={async () => (await ask("Cancel this order and get a refund?", { confirmLabel: "Cancel order" })) && orderAction(order._id, "cancel")}>Cancel and refund</button>
             )}
             {order.status === "cancelled" && order.extraPayments?.length > 0 && (
               <span className="text-sm text-gray-500">
