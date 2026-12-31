@@ -50,6 +50,7 @@ function SellerSidebar() {
     { to: "/seller/returns", icon: Package, label: "Returns" },
     { to: "/seller/payments", icon: CreditCard, label: "Payments" },
     { to: "/seller/earnings", icon: CreditCard, label: "Earnings" },
+    { to: "/seller/coupons", icon: CreditCard, label: "Coupons" },
     { to: "/seller/inventory", icon: Boxes, label: "Inventory" },
     { to: "/seller/reviews", icon: Star, label: "Reviews" },
     { to: "/seller/analytics", icon: BarChart3, label: "Analytics" },

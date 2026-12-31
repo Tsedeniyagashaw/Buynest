@@ -11,6 +11,48 @@ function Cart() {
   const navigate = useNavigate();
   const [address, setAddress] = useState({ fullName: "", phone: "", city: "Addis Ababa", subcity: localStorage.getItem("zone") || "", address: "" });
   const [placing, setPlacing] = useState(false);
+  const [saved, setSaved] = useState([]);
+  const [selected, setSelected] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [code, setCode] = useState("");
+  const [applied, setApplied] = useState(null);
+
+  const applyCode = async () => {
+    try {
+      const { data } = await API.post("/coupons/preview", { code }, auth());
+      setApplied(data);
+    } catch (error) {
+      setApplied(null);
+      toast.error(error.response?.data?.message || "Could not apply the coupon");
+    }
+  };
+  const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+
+  const fill = ({ _id, fullName, phone, city, subcity, address }) => {
+    setSelected(_id);
+    setAddress({ fullName, phone, city, subcity, address });
+  };
+
+  // Fill the form with the default saved address.
+  useEffect(() => {
+    API.get("/addresses", auth())
+      .then(({ data }) => {
+        setSaved(data);
+        const preferred = data.find((a) => a.isDefault);
+        if (preferred) fill(preferred);
+      })
+      .catch(() => {});
+  }, []);
+
+  const changeSaved = async (request) => {
+    try {
+      const { data } = await request;
+      setSaved(data);
+      return data;
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not update your addresses");
+    }
+  };
 
   // Start with the name and phone from the profile.
   useEffect(() => {
@@ -31,13 +73,16 @@ function Cart() {
 
       const res = await API.post(
         "/orders",
-        { shippingAddress: address },
+        { shippingAddress: address, couponCode: applied?.code },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         },
       );
+
+      // A failure to save the address must not look like a failed order.
+      if (remember) await changeSaved(API.post("/addresses", address, auth()));
 
       window.dispatchEvent(new Event("cartUpdated"));
       toast.success(`Order ${res.data._id.slice(-8)} placed. Pay for it on the Orders page.`);
@@ -60,6 +105,7 @@ function Cart() {
       });
 
       setCart(res.data);
+      setApplied(null); // the discount has to be worked out again
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
       console.log(error.response?.data);
@@ -83,6 +129,7 @@ function Cart() {
       );
 
       setCart(res.data);
+      setApplied(null); // the discount has to be worked out again
     } catch (error) {
       toast.error(error.response?.data?.message || "Could not update quantity");
     }
@@ -145,12 +192,41 @@ function Cart() {
           </li>
         ))}
       </ul>
+      <div className="mt-4 flex gap-2">
+        <input aria-label="Coupon code" placeholder="Coupon code" maxLength={20} value={code} onChange={(e) => { setCode(e.target.value); setApplied(null); }}
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+        <button type="button" disabled={!code.trim()} onClick={applyCode} className="rounded-lg border border-gray-300 px-4 text-sm disabled:opacity-50">Apply</button>
+      </div>
+      {applied && (
+        <p className="mt-3 flex justify-between text-sm">
+          <span>Discount ({applied.code})</span><span>− ETB {applied.discount.toFixed(2)}</span>
+        </p>
+      )}
       <p className="mt-4 flex justify-between text-lg font-bold">
-        <span>Total</span><span>ETB {total.toFixed(2)}</span>
+        <span>Total</span><span>ETB {(total - (applied?.discount || 0)).toFixed(2)}</span>
       </p>
       <form onSubmit={handleCheckout} className="mt-6 space-y-3">
         <h2 className="text-lg font-bold text-gray-900">Delivery address</h2>
         <p className="text-sm text-gray-500">A delivery fee per seller is added and shown before you pay.</p>
+        {saved.length > 0 && (
+          <div className="space-y-2">
+            <select aria-label="Saved addresses" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={selected}
+              onChange={(e) => {
+                const found = saved.find((a) => a._id === e.target.value);
+                if (found) { fill(found); setRemember(false); } else setSelected("");
+              }}>
+              <option value="">Use a new address</option>
+              {saved.map((a) => <option key={a._id} value={a._id}>{a.fullName}, {a.subcity}, {a.address}{a.isDefault ? " (default)" : ""}</option>)}
+            </select>
+            {selected && (
+              <div className="flex gap-4 text-sm">
+                <button type="button" className="underline" onClick={() => changeSaved(API.put(`/addresses/${selected}`, address, auth())).then((d) => d && toast.success("Address updated"))}>Save changes</button>
+                <button type="button" className="underline" onClick={() => changeSaved(API.put(`/addresses/${selected}/default`, {}, auth()))}>Make default</button>
+                <button type="button" className="text-red-600" onClick={async () => (await ask("Delete this saved address?", { confirmLabel: "Delete", danger: true })) && (await changeSaved(API.delete(`/addresses/${selected}`, auth()))) && setSelected("")}>Delete</button>
+              </div>
+            )}
+          </div>
+        )}
         <select required aria-label="Sub-city" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" value={address.subcity} onChange={(e) => setAddress({ ...address, subcity: e.target.value })}>
           <option value="">Choose your sub-city</option>
           {["Addis Ketema", "Akaky Kaliti", "Arada", "Bole", "Gullele", "Kirkos", "Kolfe Keranio", "Lemi Kura", "Lideta", "Nifas Silk-Lafto", "Yeka"].map((z) => <option key={z}>{z}</option>)}
@@ -163,6 +239,12 @@ function Cart() {
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
           </label>
         ))}
+        {!selected && saved.length < 5 && (
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            Save this address for next time
+          </label>
+        )}
         <button disabled={placing} className="w-full rounded-xl bg-brand py-3 font-medium text-white disabled:opacity-50">{placing ? "Placing order…" : "Place order"}</button>
         <p className="text-center text-xs text-gray-500">You pay on the Orders page. This is a test shop, so no real money is charged.</p>
       </form>

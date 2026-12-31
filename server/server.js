@@ -40,6 +40,8 @@ const returnRoutes = require("./routes/returnRoutes");
 const { startClaims } = require("./utils/claims");
 
 const fileRoutes = require("./routes/fileRoutes");
+const addressRoutes = require("./routes/addressRoutes");
+const couponRoutes = require("./routes/couponRoutes");
 
 const app = express();
 
@@ -70,6 +72,8 @@ app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/returns", returnRoutes);
 app.use("/api/files", fileRoutes);
+app.use("/api/addresses", addressRoutes);
+app.use("/api/coupons", couponRoutes);
 
 
 mongoose

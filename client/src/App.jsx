@@ -20,6 +20,7 @@ import Layout from "./layouts/Layout"
 import AdminProducts from "./pages/admin/Products"
 import AdminOrders from "./pages/admin/Orders"
 import SellerLayout from "./layouts/SellerLayout"
+import SellerCoupons from "./pages/seller/Coupons"
 import SellerOverview from "./pages/seller/Overview"
 import SellerProducts from "./pages/seller/Products"
 import SellerAnalytics from "./pages/seller/Analytics"
@@ -120,6 +121,7 @@ function App() {
     <Route path="earnings" element={<Earnings />} />
     <Route path="inventory" element={<SellerInventory />} />
     <Route path="reviews" element={<SellerReviews />} />
+    <Route path="coupons" element={<SellerCoupons />} />
     <Route path="reports/:type?" element={<Reports key="seller" role="seller" />} />
     <Route path="profile" element={<Profile />} />
      <Route 

@@ -47,6 +47,10 @@ const userSchema = new mongoose.Schema(
         },
         payout: { account: String, name: String, paused: Boolean },
         zone: String,
+        addresses: [{
+            fullName: String, phone: String, city: String, subcity: String, address: String,
+            isDefault: Boolean,
+        }],
         available: { type: Boolean, default: false },
         isApproved:{
             type: Boolean,

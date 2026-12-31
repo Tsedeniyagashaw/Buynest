@@ -1,3 +1,6 @@
+const { browseOptions } = require("../utils/browse");
+const Product = require("../models/Product");
+const { hiddenSellerIds } = require("../utils/sellers");
 const express = require("express");
 const router = express.Router();
 
@@ -35,6 +38,24 @@ router.get("/suggest", rateLimit({ windowMs: 60 * 1000, limit: 90 }), async (req
     } catch (error) {
         console.error("SUGGEST ERROR:", error.message);
         res.status(500).json({ message: "Search failed" });
+    }
+});
+// Paged and filtered product list: ?page=&limit=&category=&search=&minPrice=&maxPrice=&minRating=&sort=
+router.get("/browse", async (req, res) => {
+    try {
+        const { filter, sort, page, limit } = browseOptions(req.query);
+        filter.seller = { $nin: await hiddenSellerIds() };
+        // Every category with a visible product, whatever page or filter is chosen.
+        const visible = { isActive: filter.isActive, seller: filter.seller };
+        const [products, total, categories] = await Promise.all([
+            Product.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).populate("seller", "role"),
+            Product.countDocuments(filter),
+            Product.distinct("category", visible),
+        ]);
+        res.json({ products, total, page, pages: Math.ceil(total / limit), categories: categories.sort() });
+    } catch (error) {
+        console.error("BROWSE ERROR:", error.message);
+        res.status(500).json({ message: "Could not load products" });
     }
 });
 router.get("/:id", getProductById);

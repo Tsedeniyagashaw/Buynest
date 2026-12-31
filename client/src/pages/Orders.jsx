@@ -168,7 +168,7 @@ function Orders() {
           )}
           <DeliveryCode large order={order} label="Give this code to the deliverer when your parcel arrives" />
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
-            <span className="mr-auto font-bold">Total ETB {order.totalPrice}{order.deliveryFee > 0 && <small className="block font-normal text-gray-500">includes ETB {order.deliveryFee} delivery</small>}</span>
+            <span className="mr-auto font-bold">Total ETB {order.totalPrice}{order.deliveryFee > 0 && <small className="block font-normal text-gray-500">includes ETB {order.deliveryFee} delivery</small>}{order.discount > 0 && <small className="block font-normal text-gray-500">saved ETB {order.discount} with {order.couponCode}</small>}</span>
             {order.paidAt && (
               <button className={light} onClick={() => downloadReceipt(order, user).catch(() => toast.error("Could not create the receipt"))}>Receipt</button>
             )}

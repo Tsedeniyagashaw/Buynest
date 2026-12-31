@@ -1,4 +1,6 @@
 const Order = require("../models/Order");
+const Coupon = require("../models/Coupon");
+const coupons = require("../utils/coupons");
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const Notification = require("../models/Notification");
@@ -22,6 +24,7 @@ const restock = (items) =>
 
 const createOrder = async (req, res) => {
   const reserved = [];
+  let claimed = null;
   try {
     const shippingAddress = {};
     for (const field of ["fullName", "phone", "city", "address"]) {
@@ -49,6 +52,11 @@ const createOrder = async (req, res) => {
       });
     }
 
+    const code = coupons.normalize(req.body.couponCode);
+    const coupon = code ? await Coupon.findOne({ code }) : null;
+    const couponError = code ? coupons.problem(coupon, req.user.id) : null;
+    if (couponError) return res.status(400).json({ message: couponError });
+
     const hidden = new Set((await hiddenSellerIds()).map(String));
 
     // Reserve stock one item at a time. The filter makes each update atomic,
@@ -72,7 +80,7 @@ const createOrder = async (req, res) => {
       reserved.push({ product: product._id, quantity: item.quantity });
     }
 
-    const orderItems = cart.items.map((item) => ({
+    let orderItems = cart.items.map((item) => ({
       product: item.product._id,
       seller: item.product.seller,
       name: item.product.name,
@@ -81,13 +89,27 @@ const createOrder = async (req, res) => {
       category: item.product.category || "",
       quantity: item.quantity,
     }));
+    let discount = 0;
+    if (coupon) {
+      ({ items: orderItems, discount } = coupons.applyCoupon(orderItems, coupon));
+      const error = !discount ? "That coupon does not apply to anything in your cart"
+        : !(await coupons.claim(coupon, req.user.id)) ? "That coupon is no longer available" : null;
+      if (error) {
+        await restock(reserved);
+        return res.status(400).json({ message: error });
+      }
+      claimed = coupon;
+    }
+
     // Each seller sends their own parcel, so each one has a delivery fee.
     const fee = deliveryFee() * new Set(orderItems.map((i) => String(i.seller))).size;
     const totalPrice = Math.round(
       (orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) + fee) * 100) / 100;
 
-    const order = await Order.create({ user: req.user.id, orderItems, deliveryFee: fee, totalPrice, shippingAddress });
+    const order = await Order.create({ user: req.user.id, orderItems, deliveryFee: fee, totalPrice, shippingAddress,
+      ...(claimed && { couponCode: claimed.code, discount }) });
     reserved.length = 0;
+    claimed = null;
 
     cart.items = [];
     await cart.save();
@@ -106,6 +128,7 @@ const createOrder = async (req, res) => {
     res.status(201).json(order);
   } catch (error) {
     await restock(reserved);
+    if (claimed) await coupons.release(claimed, req.user.id);
     res.status(500).json({
       message: error.message,
     });

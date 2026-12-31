@@ -57,6 +57,8 @@ const orderSchema = new mongoose.Schema(
     ],
 
     deliveryFee: Number,
+    couponCode: String,
+    discount: Number,
 
     totalPrice: {
       type: Number,
