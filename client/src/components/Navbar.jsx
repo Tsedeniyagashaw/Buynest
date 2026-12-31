@@ -1,3 +1,4 @@
+import ask from "../utils/ask";
 import { Link, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
@@ -145,7 +146,8 @@ const navItems = [
 
               <div className="mt-6 p-4">
                 <button
-                  onClick={() => {
+                  onClick={async () => {
+                    if (!(await ask("Log out of BuyNest?", { confirmLabel: "Log out", danger: true }))) return;
                     logout();
                     setMenuOpen(false);
                   }}

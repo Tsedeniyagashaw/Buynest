@@ -1,3 +1,4 @@
+import ask from "../utils/ask";
 import { useState, useEffect, useRef, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
@@ -162,9 +163,9 @@ function UserMenu({ user }) {
 
             <div className="py-1">
               <button
-                onClick={() => {
+                onClick={async () => {
                   setOpen(false);
-                  logout();
+                  if (await ask("Log out of BuyNest?", { confirmLabel: "Log out", danger: true })) logout();
                 }}
                 className="w-full flex items-center gap-3 px-4 sm:px-5 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors duration-150"
               >

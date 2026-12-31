@@ -1,3 +1,4 @@
+import ask from "../utils/ask";
 import { useContext, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -43,7 +44,7 @@ function Deliverer() {
           <h1 className="text-2xl font-bold">Deliveries</h1>
           <p className="text-sm text-gray-500">{me.firstName} {me.lastName} · Deliverer</p>
         </div>
-        <div className="flex gap-2"><Link className={box} to="/deliverer/profile">Profile</Link><button className={box} onClick={logout}>Sign out</button></div>
+        <div className="flex gap-2"><Link className={box} to="/deliverer/profile">Profile</Link><button className={box} onClick={async () => (await ask("Sign out of BuyNest?", { confirmLabel: "Sign out", danger: true })) && logout()}>Sign out</button></div>
       </header>
       <div className="grid grid-cols-3 gap-2 text-center">
         {stats.map(([label, value]) => <div key={label} className="rounded-2xl border border-gray-200 p-3"><p className="text-2xl font-bold">{value}</p><p className="text-xs text-gray-500">{label}</p></div>)}

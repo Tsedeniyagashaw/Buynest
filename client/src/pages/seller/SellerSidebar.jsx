@@ -1,3 +1,4 @@
+import ask from "../../utils/ask";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { LayoutDashboard, Package, ShoppingBag, BarChart3, FileText, LogOut, ChevronDown, Store, CreditCard, Boxes, Star } from "lucide-react";
@@ -113,7 +114,7 @@ function SellerSidebar() {
 
         <div className="space-y-1">
           <button
-            onClick={() => { logout(); navigate("/login"); }}
+            onClick={async () => { if (await ask("Log out of BuyNest?", { confirmLabel: "Log out", danger: true })) { logout(); navigate("/login"); } }}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 hover:text-red-700 transition-all duration-200 group"
             title={!isExpanded ? 'Logout' : ''}
           >

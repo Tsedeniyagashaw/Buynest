@@ -1,18 +1,20 @@
 import ThemeToggle from "./ThemeToggle";
 import logo from "../assets/logo.png";
 import logosm from "../assets/logosm.png";
-import { FiShoppingCart, FiMenu, FiHeart, FiSearch } from "react-icons/fi";
-import { Link, useNavigate, useLocation, NavLink } from "react-router-dom";
+import { FiShoppingCart, FiMenu, FiHeart } from "react-icons/fi";
+import { Link, useLocation, NavLink, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import API from "../services/api";
 import UserMenu from "./UserMenu";
+import SearchBox from "./SearchBox";
 
 function Header({ onMenuToggle, menuOpen }) {
-  const [query, setQuery] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [user, setUser] = useState(null);
-  const navigate = useNavigate();
-  const onHome = useLocation().pathname === "/"; // the home page has its own large search
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const onHome = pathname === "/"; // the home page has its own large search
+  const urlQuery = pathname === "/product" ? params.get("q") || "" : "";
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -122,12 +124,6 @@ function Header({ onMenuToggle, menuOpen }) {
   }, []);
 
 
-  const handleSearch = (e) => {
-    if (e.key === "Enter" && query.trim()) {
-      navigate(`/search?q=${encodeURIComponent(query.trim())}`);
-    }
-  };
-
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
@@ -139,21 +135,7 @@ function Header({ onMenuToggle, menuOpen }) {
           <img src={logo} alt="BuyNest" className="hidden h-12 object-contain lg:block" />
         </Link>
         <div className={`order-last w-full md:order-none md:w-auto md:flex-1 md:px-6 lg:px-19 ${onHome ? "hidden md:invisible md:block" : ""}`}>
-          <div className="relative">
-            <button type="button" aria-label="Search" onClick={() => handleSearch({ key: "Enter" })} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black">
-              <FiSearch />
-            </button>
-            <input
-            type="search"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleSearch}
-            placeholder="Try “cheap laptop under 1000”"
-            aria-label="Search products"
-            className="w-full rounded-xl border border-gray-300 py-2 pl-10 pr-4 text-sm outline-none focus:border-brand"
-          />
-          </div>
+          <SearchBox key={urlQuery} initial={urlQuery} />
         </div>
         <nav className="flex items-center gap-4 text-sm font-medium text-gray-700">
           <NavLink to="/product" className={({ isActive }) => `hidden border-b-2 py-1 hover:text-black md:block ${isActive ? "border-brand text-gray-900" : "border-transparent"}`}>Shop</NavLink>

@@ -2,7 +2,7 @@ import PageContainer from "../components/PageContainer";
 import { CATEGORIES, categoryPath } from "../utils/categories";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiSearch } from "react-icons/fi";
+import SearchBox from "../components/SearchBox";
 import { ZONES } from "../utils/zones";
 import API from "../services/api";
 import ProductCard from "../components/ProductCard";
@@ -11,9 +11,8 @@ const EXAMPLES = ["cheap laptop under 1000", "a gift for a reader", "school bag"
 
 function Home() {
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
   const [zone, setZone] = useState(() => localStorage.getItem("zone") || "");
-  const search = (text) => text.trim() && navigate(`/search?q=${encodeURIComponent(text.trim())}`);
+  const search = (text) => text.trim() && navigate(`/product?q=${encodeURIComponent(text.trim())}`);
   const chooseZone = (value) => {
     setZone(value);
     localStorage.setItem("zone", value);
@@ -34,11 +33,7 @@ function Home() {
     <PageContainer>
       <section className="mx-auto max-w-2xl py-8 text-center sm:py-12">
         <h1 className="text-3xl font-bold text-gray-900 sm:text-5xl">What do you need?</h1>
-        <form onSubmit={(e) => { e.preventDefault(); search(query); }} className="mt-6 flex items-center gap-2 rounded-full border-2 border-gray-300 p-1.5 pl-5 focus-within:border-weaver">
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search products"
-            placeholder="Describe it in your own words" className="min-w-0 flex-1 bg-transparent outline-none" />
-          <button aria-label="Search" className="rounded-full bg-brand p-3 text-white hover:bg-brand-dark"><FiSearch /></button>
-        </form>
+        <SearchBox large />
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {EXAMPLES.map((text) => (
             <button key={text} type="button" onClick={() => search(text)} className="rounded-full bg-brand-light px-3 py-1 text-sm text-gray-700">{text}</button>

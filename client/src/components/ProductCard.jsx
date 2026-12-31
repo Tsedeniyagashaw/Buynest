@@ -54,6 +54,20 @@ function ProductCard({ product }) {
         });
 
         setIsWishlisted(false);
+        toast((t) => (
+          <span className="flex items-center gap-3">
+            Removed from wishlist
+            <button type="button" className="font-semibold underline" onClick={async () => {
+              toast.dismiss(t.id);
+              try {
+                await API.post(`/wishlist/${product._id}`, {}, { headers: { Authorization: `Bearer ${token}` } });
+                setIsWishlisted(true);
+              } catch {
+                toast.error("Could not add it back");
+              }
+            }}>Undo</button>
+          </span>
+        ), { duration: 6000 });
       } else {
         await API.post(
           `/wishlist/${product._id}`,

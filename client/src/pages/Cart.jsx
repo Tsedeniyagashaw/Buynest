@@ -1,3 +1,4 @@
+import ask from "../utils/ask";
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
 import API from "../services/api";
@@ -137,7 +138,7 @@ function Cart() {
                 <button aria-label="Decrease quantity" className={step} onClick={() => updateQty(product._id, quantity - 1)}>−</button>
                 <span>{quantity}</span>
                 <button aria-label="Increase quantity" className={step} onClick={() => updateQty(product._id, quantity + 1)}>+</button>
-                <button className="text-sm text-red-600" onClick={() => removeItem(product._id)}>Remove</button>
+                <button className="text-sm text-red-600" onClick={async () => (await ask(`Remove ${product.name} from your cart?`, { confirmLabel: "Remove", danger: true })) && removeItem(product._id)}>Remove</button>
               </div>
             </div>
             <p className="font-semibold">ETB {(product.price * quantity).toFixed(2)}</p>

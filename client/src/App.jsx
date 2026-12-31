@@ -1,4 +1,4 @@
-import { Routes, Route, Link} from "react-router-dom"
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom"
 import { Toaster } from "react-hot-toast"
 import Home from "./pages/Home"
 import ForgotPassword from "./pages/ForgotPassword"
@@ -17,7 +17,6 @@ import Users from "./pages/admin/Users"
 import Sellers from "./pages/admin/Sellers"
 import Header from "./components/Header"
 import Layout from "./layouts/Layout"
-import Search from "./pages/Search"
 import AdminProducts from "./pages/admin/Products"
 import AdminOrders from "./pages/admin/Orders"
 import SellerLayout from "./layouts/SellerLayout"
@@ -41,6 +40,11 @@ import Deliverer from "./pages/Deliverer"
 import StorefrontRoute from "./pages/StorefrontRoute"
 
 
+// Search results now show on the Shop page; keep old /search links working.
+function OldSearchLink() {
+  return <Navigate to={`/product${useLocation().search}`} replace />
+}
+
 function App() {
  
 
@@ -53,7 +57,7 @@ function App() {
    <Routes>
   <Route path="/" element={<StorefrontRoute><Layout /></StorefrontRoute>}>
     <Route index element={<Home />} />
-    <Route path="search" element={<Search />} />
+    <Route path="search" element={<OldSearchLink />} />
     <Route path="*" element={<p className="p-10 text-center text-gray-500">Page not found.</p>} />
     <Route path="login" element={<Login />} />
     <Route path="forgot-password" element={<ForgotPassword />} />

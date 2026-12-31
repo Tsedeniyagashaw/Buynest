@@ -1,3 +1,4 @@
+import ask from "../../utils/ask";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
@@ -234,7 +235,7 @@ function AdminProducts() {
                     <td className="px-6 py-5 text-right">
 
                       <button
-                        onClick={() => toggleProductStatus(product._id)}
+                        onClick={async () => (!product.isActive || await ask(`Hide ${product.name} from the shop?`, { confirmLabel: "Deactivate", danger: true })) && toggleProductStatus(product._id)}
                         className={` inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium border transition-colors duration-200
                           ${ product.isActive ? "text-red-600 bg-red-50 border-red-200 hover:bg-red-100" : "text-green-700 bg-green-50 border-green-200 hover:bg-green-100" }
                         `}

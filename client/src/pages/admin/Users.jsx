@@ -1,3 +1,4 @@
+import ask from "../../utils/ask";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { useSearch } from "../../context/SearchContext";
@@ -244,7 +245,7 @@ function Users() {
 
                       {user.role !== "admin" && (
                         <button
-                          onClick={() => toggleBlock(user._id)}
+                          onClick={async () => (user.isBlocked || await ask(`Suspend ${user.firstName || user.email}? They will lose access.`, { confirmLabel: "Suspend", danger: true })) && toggleBlock(user._id)}
                           className={` inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium border transition-colors duration-200
                             ${
                               user.isBlocked

@@ -174,7 +174,7 @@ function Orders() {
             )}
             {order.status === "pending" && (
               <>
-                <button className={light} onClick={() => orderAction(order._id, "cancel")}>Cancel order</button>
+                <button className={light} onClick={async () => (await ask("Cancel this order?", { confirmLabel: "Cancel order", danger: true })) && orderAction(order._id, "cancel")}>Cancel order</button>
                 {provider === "chapa" && order.paymentAttempts?.length > 0 && (
                   <button className={light} disabled={busy === order._id} onClick={() => orderAction(order._id, "check-payment")}>Check payment</button>
                 )}

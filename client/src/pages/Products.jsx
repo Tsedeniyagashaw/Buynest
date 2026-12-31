@@ -5,25 +5,32 @@ import ProductCard from "../components/ProductCard";
 
 function Products() {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [params, setParams] = useSearchParams();
+  const query = (params.get("q") || "").trim();
+  // Which search the products on screen belong to.
+  const [loaded, setLoaded] = useState({ query: null, error: false });
+  const loading = loaded.query !== query;
   const wanted = (params.get("category") || "").toLowerCase();
   const [sort, setSort] = useState("");
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await API.get("/products");
-        setProducts(res.data);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
+    let stale = false;
+    const request = query
+      ? API.get("/products/smart-search", { params: { q: query } }).then((res) => res.data.products)
+      : API.get("/products").then((res) => res.data);
+    request
+      .then((list) => {
+        if (stale) return;
+        setProducts(list);
+        setLoaded({ query, error: false });
+      })
+      .catch(() => {
+        if (stale) return;
+        setProducts([]);
+        setLoaded({ query, error: true });
+      });
+    return () => { stale = true; };
+  }, [query]);
 
   if (loading) {
     return (
@@ -65,9 +72,10 @@ function Products() {
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-7xl px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <h1 className="mr-auto text-2xl font-bold text-gray-900">Products ({shown.length})</h1>
+          <h1 className="mr-auto text-2xl font-bold text-gray-900">{query ? `Results for “${query}”` : "Products"} ({shown.length})</h1>
+          {query && <button type="button" onClick={() => setParams({})} className="text-sm underline">Clear search</button>}
           <select aria-label="Sort by price" value={sort} onChange={(e) => setSort(e.target.value)} className={select}>
-            <option value="">Sort</option>
+            <option value="">{query ? "Best match" : "Sort"}</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
           </select>
@@ -76,7 +84,7 @@ function Products() {
         <nav aria-label="Categories" className="mb-6 flex flex-wrap gap-2">
           {["", ...categories].map((c) => (
             <button key={c || "all"} type="button" aria-pressed={category === c}
-              onClick={() => setParams(c ? { category: c } : {}, { replace: true })}
+              onClick={() => setParams({ ...(query && { q: query }), ...(c && { category: c }) }, { replace: true })}
               className={`shrink-0 rounded-full border px-4 py-1.5 text-sm ${category === c ? "border-brand bg-brand text-white" : "border-gray-300 bg-white text-gray-700 hover:border-gray-900"}`}>
               {c || "All"}
             </button>
@@ -92,11 +100,13 @@ function Products() {
         ) : (
           <div className="rounded-xl border border-gray-200 bg-white py-16 text-center">
             <h2 className="text-lg font-semibold text-gray-900">
-              No products found
+              {loaded.error ? "Products didn’t load" : "No products found"}
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">Nothing matches this filter yet.</p>
-            <button onClick={() => { setParams({}); setSort(""); }} className="mt-4 text-sm underline">Clear filters</button>
+            <p className="mt-2 text-sm text-gray-500">
+              {loaded.error ? "Check your connection and try again." : query ? "Try fewer words or a higher price limit." : "Nothing matches this filter yet."}
+            </p>
+            <button onClick={() => { setParams({}); setSort(""); }} className="mt-4 text-sm underline">{query ? "Show all products" : "Clear filters"}</button>
           </div>
         )}
       </div>

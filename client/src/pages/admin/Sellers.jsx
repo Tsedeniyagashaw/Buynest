@@ -1,3 +1,4 @@
+import ask from "../../utils/ask";
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import toast from "react-hot-toast";
@@ -203,7 +204,7 @@ function Sellers({ kind = "seller" }) {
 
                       <button onClick={() => setReviewing(seller)} className="mr-2 text-xs underline">Documents</button>
                       <button
-                        onClick={() => toggleApproval(seller)}
+                        onClick={async () => (!seller.isApproved || await ask(`Revoke approval for ${seller.firstName || seller.email}?`, { confirmLabel: "Revoke", danger: true })) && toggleApproval(seller)}
                         className={` inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs font-medium border transition-colors duration-200
                           ${ seller.isApproved ? "text-red-600 bg-red-50 border-red-200 hover:bg-red-100" : "text-gray-900 bg-gray-100 border-gray-200 hover:bg-gray-200" }
                         `}
