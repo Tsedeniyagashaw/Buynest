@@ -90,7 +90,7 @@ function Profile() {
                 First Name
             </label>
 
-            <input type="text" value={user.firstName} onChange={(e)=> setUser({ ...user, firstName:e.target.value }) }
+            <input type="text" required value={user.firstName} onChange={(e)=> setUser({ ...user, firstName:e.target.value }) }
                 className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand outline-none"
             />
 
@@ -123,7 +123,7 @@ function Profile() {
 
             <input
                 type="text"
-                value={user.lastName}
+                required value={user.lastName}
                 onChange={(e)=>
                     setUser({
                         ...user,
@@ -143,7 +143,7 @@ function Profile() {
 
             <input
                 type="email"
-                value={user.email}
+                required value={user.email}
                 onChange={(e)=>
                     setUser({
                         ...user,
@@ -165,7 +165,7 @@ function Profile() {
 
             <input
                 type="text"
-                value={user.phoneNumber}
+                required value={user.phoneNumber}
                 onChange={(e)=>
                     setUser({
                         ...user,

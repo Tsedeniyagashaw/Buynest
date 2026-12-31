@@ -2,7 +2,9 @@ import toast from "react-hot-toast";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
-import { GoogleLogin } from "@react-oauth/google";
+import GoogleButton from "../components/GoogleButton";
+import PasswordInput from "../components/PasswordInput";
+import { PASSWORD_HINT } from "../utils/password";
 import { AuthContext } from "../context/AuthContext";
 import { homeFor } from "../utils/roles";
 
@@ -90,12 +92,12 @@ function Register() {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="register-firstName" className="mb-2 block text-sm font-medium text-gray-700">
                 First Name
               </label>
 
               <input
-                name="firstName"
+                id="register-firstName" name="firstName"
                 placeholder="John"
                 value={form.firstName}
                 onChange={handleChange}
@@ -105,12 +107,12 @@ function Register() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="register-lastName" className="mb-2 block text-sm font-medium text-gray-700">
                 Last Name
               </label>
 
               <input
-                name="lastName"
+                id="register-lastName" name="lastName"
                 placeholder="Doe"
                 value={form.lastName}
                 onChange={handleChange}
@@ -121,7 +123,7 @@ function Register() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="register-middleName" className="mb-2 block text-sm font-medium text-gray-700">
               Middle Name{" "}
               <span className="text-xs font-normal text-gray-400">
                 (optional)
@@ -129,7 +131,7 @@ function Register() {
             </label>
 
             <input
-              name="middleName"
+              id="register-middleName" name="middleName"
               placeholder="Middle Name"
               value={form.middleName}
               onChange={handleChange}
@@ -138,12 +140,12 @@ function Register() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="register-email" className="mb-2 block text-sm font-medium text-gray-700">
               Email Address
             </label>
 
             <input
-              name="email"
+              id="register-email" name="email"
               type="email"
               placeholder="you@example.com"
               value={form.email}
@@ -154,12 +156,12 @@ function Register() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="register-phoneNumber" className="mb-2 block text-sm font-medium text-gray-700">
               Phone Number
             </label>
 
             <input
-              name="phoneNumber"
+              id="register-phoneNumber" name="phoneNumber"
               type="tel"
               placeholder="+1 234 567 8900"
               value={form.phoneNumber}
@@ -170,33 +172,32 @@ function Register() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="register-password" className="mb-2 block text-sm font-medium text-gray-700">
               Password
             </label>
 
-            <input
-              name="password"
-              type="password"
+            <PasswordInput
+              id="register-password" name="password"
+              strong
               placeholder="••••••••"
               value={form.password}
               onChange={handleChange}
               required
-              minLength="6"
               className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
 
             <p className="mt-1.5 text-xs text-gray-400">
-              Must be at least 6 characters
+              {PASSWORD_HINT}
             </p>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="register-role" className="mb-2 block text-sm font-medium text-gray-700">
               I want to register as a
             </label>
 
             <select
-              name="role"
+              id="register-role" name="role" required
               value={form.role}
               onChange={handleChange}
               className="w-full cursor-pointer rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand"
@@ -239,8 +240,8 @@ function Register() {
           <p className="text-center text-sm text-gray-400">
             or use Google. Choose your role first{form.role !== "buyer" && " and enter your phone number"}.
           </p>
-          <div className="flex justify-center">
-            <GoogleLogin text="signup_with" onSuccess={signUpWithGoogle} onError={() => setError("Google sign-up failed")} />
+          <div>
+            <GoogleButton text="signup_with" onSuccess={signUpWithGoogle} onError={() => setError("Google sign-up failed")} />
           </div>
 
           <p className="pt-1 text-center text-sm text-gray-500">

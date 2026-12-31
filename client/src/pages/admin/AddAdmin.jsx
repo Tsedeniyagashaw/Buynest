@@ -2,6 +2,8 @@ import toast from "react-hot-toast";
 import { useState } from "react";
 import API from "../../services/api";
 import { X } from "lucide-react";
+import PasswordInput from "../../components/PasswordInput";
+import { PASSWORD_HINT } from "../../utils/password";
 
 function AddAdminModal({ open, onClose }) {
   const [formData, setFormData] = useState({ firstName: "", middleName: "", lastName: "", email: "", phoneNumber: "", password: "",});
@@ -12,7 +14,8 @@ function AddAdminModal({ open, onClose }) {
     });
   };
 
-  const handleCreateAdmin = async () => {
+  const handleCreateAdmin = async (e) => {
+    e.preventDefault();
     try {
       const token = localStorage.getItem("token");
 
@@ -65,62 +68,63 @@ function AddAdminModal({ open, onClose }) {
           </button>
         </div>
 
+        <form onSubmit={handleCreateAdmin}>
         <div className="px-6 py-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">First Name</label>
+              <label htmlFor="admin-firstName" className="block text-sm font-medium text-gray-700 mb-1.5">First Name</label>
 
-              <input name="firstName" value={formData.firstName} onChange={handleChange}  placeholder="Enter first name"
+              <input id="admin-firstName" name="firstName" required value={formData.firstName} onChange={handleChange}  placeholder="Enter first name"
                 className=" w-full  px-3.5 py-2.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Middle Name</label>
+              <label htmlFor="admin-middleName" className="block text-sm font-medium text-gray-700 mb-1.5">Middle Name</label>
 
-              <input name="middleName" value={formData.middleName} onChange={handleChange} placeholder="Enter middle name"
+              <input id="admin-middleName" name="middleName" value={formData.middleName} onChange={handleChange} placeholder="Enter middle name"
                 className=" w-full px-3.5 py-2.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all "/>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Last Name</label>
+              <label htmlFor="admin-lastName" className="block text-sm font-medium text-gray-700 mb-1.5">Last Name</label>
 
-              <input name="lastName" value={formData.lastName} onChange={handleChange} placeholder="Enter last name"
+              <input id="admin-lastName" name="lastName" required value={formData.lastName} onChange={handleChange} placeholder="Enter last name"
                 className="w-full px-3.5 py-2.5  text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all "/>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Phone Number</label>
+              <label htmlFor="admin-phoneNumber" className="block text-sm font-medium text-gray-700 mb-1.5">Phone Number</label>
 
-              <input name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} placeholder="Enter phone number"
+              <input id="admin-phoneNumber" name="phoneNumber" required value={formData.phoneNumber} onChange={handleChange} placeholder="Enter phone number"
                 className=" w-full px-3.5 py-2.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none placeholder:text-gray-400 focus:border-brand  focus:ring-2  focus:ring-brand/10  transition-all" />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
-              <input name="email" type="email" value={formData.email} onChange={handleChange} placeholder="admin@example.com"
+              <label htmlFor="admin-email" className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+              <input id="admin-email" name="email" required type="email" value={formData.email} onChange={handleChange} placeholder="admin@example.com"
                 className="w-full px-3.5  py-2.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg outline-none  placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all" />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
-              <input name="password" type="password" value={formData.password} onChange={handleChange} placeholder="Create a secure password"
+              <label htmlFor="admin-password" className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+              <PasswordInput id="admin-password" name="password" required strong value={formData.password} onChange={handleChange} placeholder="Create a secure password"
                 className="w-full px-3.5 py-2.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-lg  outline-none placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all" />
-              <p className="text-xs text-gray-400 mt-1.5">Use a strong password for the administrator account.</p>
+              <p className="text-xs text-gray-400 mt-1.5">{PASSWORD_HINT}</p>
             </div>
           </div>
         </div>
 
         <div
           className="  flex  items-center justify-end gap-3  px-6 py-4  bg-gray-50 border-t border-gray-100">
-          <button onClick={onClose}
+          <button type="button" onClick={onClose}
             className="px-4  py-2.5 rounded-lg text-sm font-medium text-gray-700  bg-white border  border-gray-200 hover:bg-gray-100 hover:text-gray-900 transition-colors " >
             Cancel
           </button>
 
-          <button
-            onClick={handleCreateAdmin}
+          <button type="submit"
             className="px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-brand hover:bg-brand-dark shadow-sm transition-colors">
             Create Admin
           </button>
         </div>
+        </form>
       </div>
     </div>
   );

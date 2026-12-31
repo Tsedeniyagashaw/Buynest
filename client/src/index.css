@@ -60,3 +60,13 @@ html.dark .group.bg-white { background-color: #1f1f1f; border-color: #525252; }
 html.dark .group.bg-white:hover { border-color: #a3a3a3; }
 html.dark .bg-brand { background-color: #e5e5e5; color: #171717; }
 html.dark .hover\:bg-brand-dark:hover { background-color: #fff; }
+
+/* Dark mode: notification highlights */
+html.dark .bg-violet-50, html.dark .bg-violet-50\/50, html.dark .hover\:bg-violet-100:hover { background-color: #26213a; }
+
+/* Red asterisk on the label of every required field */
+label:has(+ input:required)::after,
+label:has(+ select:required)::after,
+label:has(+ textarea:required)::after,
+label:has(+ .password-field input:required)::after { content: " *"; color: #dc2626; }
+.req::after { content: " *"; color: #dc2626; }

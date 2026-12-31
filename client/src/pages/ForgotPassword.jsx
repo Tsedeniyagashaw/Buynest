@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import API from "../services/api";
 import Button from "../components/Button";
+import PasswordInput from "../components/PasswordInput";
+import { PASSWORD_HINT } from "../utils/password";
 
 // Without a token it asks for an email; with one (from the emailed link) it sets a new password.
 function ForgotPassword() {
@@ -30,12 +32,14 @@ function ForgotPassword() {
     <div className="mx-auto max-w-sm px-4 py-16">
       <h1 className="mb-4 text-2xl font-bold text-gray-900">{token ? "Set a new password" : "Forgot password"}</h1>
       <form onSubmit={submit} className="space-y-3">
-        <label className="block text-sm text-gray-700">
-          {token ? "New password" : "Email"}
-          <input required type={token ? "password" : "email"} minLength={token ? 6 : undefined}
-            autoComplete={token ? "new-password" : "email"} value={value}
-            onChange={(e) => setValue(e.target.value)} className="form-input mt-1" />
-        </label>
+        <label htmlFor="reset-value" className="block text-sm text-gray-700">{token ? "New password" : "Email"}</label>
+        {token ? (
+          <PasswordInput id="reset-value" strong required value={value} onChange={(e) => setValue(e.target.value)} />
+        ) : (
+          <input id="reset-value" required type="email" autoComplete="email" value={value}
+            onChange={(e) => setValue(e.target.value)} className="form-input" />
+        )}
+        {token && <p className="text-xs text-gray-500">{PASSWORD_HINT}</p>}
         <Button disabled={busy} className="w-full">{token ? "Save password" : "Send reset link"}</Button>
       </form>
       <p role="status" className="mt-3 text-sm text-gray-600">{message}</p>

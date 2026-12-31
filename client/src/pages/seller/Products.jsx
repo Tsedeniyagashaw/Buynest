@@ -520,6 +520,7 @@ function ProductModal({
         <div className="p-6 space-y-5">
 
           <FormField
+            required
             label="Product Name"
             icon={Package}
           >
@@ -538,6 +539,7 @@ function ProductModal({
           </FormField>
 
           <FormField
+            required
             label="Description"
             icon={FileText}
           >
@@ -558,6 +560,7 @@ function ProductModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
             <FormField
+              required
               label="Price"
               icon={Banknote}
             >
@@ -578,6 +581,7 @@ function ProductModal({
             </FormField>
 
             <FormField
+              required
               label="Category"
               icon={Tag}
             >
@@ -597,7 +601,7 @@ function ProductModal({
 
           </div>
 
-          <FormField label="Stock quantity" icon={Package}>
+          <FormField required label="Stock quantity" icon={Package}>
             <input
               type="number"
               min="0"
@@ -629,6 +633,7 @@ function ProductModal({
           </FormField>
 
           <FormField
+            required
             label="Image URL"
             icon={FileText}
           >
@@ -679,14 +684,14 @@ function ProductModal({
    Form Field
 ========================= */
 
-function FormField({ label, icon: Icon, children }) {
+function FormField({ label, icon: Icon, required, children }) {
   return (
     <div>
 
       <label className="block">
         <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-2">
         {Icon && <Icon className="w-3.5 h-3.5 text-gray-400" />}
-        {label}
+        <span className={required ? "req" : undefined}>{label}</span>
         </span>
         {children}
       </label>

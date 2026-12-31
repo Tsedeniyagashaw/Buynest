@@ -58,8 +58,8 @@ function Reports({ role }) {
         )}
         {type !== "inventory" && (
           <>
-            <label>From<input type="date" required max={dates.to} value={dates.from} onChange={(e) => setDates({ ...dates, from: e.target.value })} className={input} /></label>
-            <label>To<input type="date" required min={dates.from} value={dates.to} onChange={(e) => setDates({ ...dates, to: e.target.value })} className={input} /></label>
+            <label><span className="req">From</span><input type="date" required max={dates.to} value={dates.from} onChange={(e) => setDates({ ...dates, from: e.target.value })} className={input} /></label>
+            <label><span className="req">To</span><input type="date" required min={dates.from} value={dates.to} onChange={(e) => setDates({ ...dates, to: e.target.value })} className={input} /></label>
             <button className="rounded-lg bg-brand px-4 py-2 font-medium text-white">Show report</button>
           </>
         )}

@@ -1,3 +1,4 @@
+const { isStrongPassword, PASSWORD_MESSAGE } = require("../utils/password");
 const jwt = require("jsonwebtoken")
 const User = require('../models/user')
 const bcrypt = require("bcryptjs");
@@ -39,8 +40,11 @@ const register = async (req, res) => {
     try {
         const {firstName,middleName, lastName, email, phoneNumber,password, role } = req.body;
 
-        if (typeof email !== "string" || typeof password !== "string" || password.length < 6) {
-            return res.status(400).json({ message: "A valid email and a password of at least 6 characters are required" });
+        if (typeof email !== "string" || typeof password !== "string") {
+            return res.status(400).json({ message: "A valid email and a password are required" });
+        }
+        if (!isStrongPassword(password)) {
+            return res.status(400).json({ message: PASSWORD_MESSAGE });
         }
 
         const existingUser = await User.findOne({ email });
@@ -308,8 +312,8 @@ const changePassword = async (req, res) => {
         if (!user.password) {
             return res.status(400).json({ message: "This account signs in with Google and has no password" });
         }
-        if (typeof newPassword !== "string" || newPassword.length < 6) {
-            return res.status(400).json({ message: "New password must be at least 6 characters" });
+        if (!isStrongPassword(newPassword)) {
+            return res.status(400).json({ message: PASSWORD_MESSAGE });
         }
 
         const isMatch = await bcrypt.compare(

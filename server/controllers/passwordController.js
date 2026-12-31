@@ -1,3 +1,4 @@
+const { isStrongPassword, PASSWORD_MESSAGE } = require("../utils/password");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const User = require("../models/user");
@@ -27,8 +28,8 @@ const forgotPassword = async (req, res) => {
 
 const resetPassword = async (req, res) => {
   const { token, password } = req.body || {};
-  if (typeof token !== "string" || typeof password !== "string" || password.length < 6) {
-    return res.status(400).json({ message: "Use a password of at least 6 characters" });
+  if (typeof token !== "string" || !isStrongPassword(password)) {
+    return res.status(400).json({ message: PASSWORD_MESSAGE });
   }
   try {
     // One atomic update, so a link works only once.

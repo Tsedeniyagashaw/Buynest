@@ -1,7 +1,8 @@
 import toast from "react-hot-toast";
 import { useState, useContext } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
+import GoogleButton from "../components/GoogleButton";
+import PasswordInput from "../components/PasswordInput";
 
 import API from "../services/api";
 import { AuthContext } from "../context/AuthContext";
@@ -66,18 +67,18 @@ function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="login-email" className="mb-2 block text-sm font-medium text-gray-700">
               Email Address
             </label>
-            <input name="email" type="email" placeholder="you@example.com" onChange={handleChange} value={form.email} required
+            <input id="login-email" name="email" type="email" placeholder="you@example.com" onChange={handleChange} value={form.email} required
               className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="login-password" className="mb-2 block text-sm font-medium text-gray-700">
               Password
             </label>
-            <input name="password" type="password" placeholder="••••••••" onChange={handleChange} value={form.password} required
+            <PasswordInput id="login-password" name="password" autoComplete="current-password" placeholder="••••••••" onChange={handleChange} value={form.password} required
               className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </div>
@@ -114,8 +115,8 @@ function Login() {
             </div>
           </div>
 
-          <div className="flex justify-center">
-            <GoogleLogin
+          <div>
+            <GoogleButton
               onSuccess={async (credentialResponse) => {
                 try {
                   const res = await API.post("/auth/google", {

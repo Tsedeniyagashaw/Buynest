@@ -180,7 +180,7 @@ function SellerTopbar({ onMenu }) {
 
             {showNotifications && (
               <div className="fixed inset-x-2 top-16 md:absolute md:inset-x-auto md:right-0 md:top-auto md:mt-2 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+                <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50">
                   <div>
                     <h2 className="font-bold text-gray-900">
                       Notifications

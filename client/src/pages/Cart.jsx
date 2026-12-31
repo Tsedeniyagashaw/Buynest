@@ -156,7 +156,7 @@ function Cart() {
         </select>
         {[["fullName", "Full name", "name"], ["phone", "Phone number", "tel"], ["city", "City", "address-level2"], ["address", "Woreda, house number or landmark", "street-address"]].map(([field, label, autoComplete]) => (
           <label key={field} className="block text-sm text-gray-700">
-            {label}
+            <span className="req">{label}</span>
             <input required maxLength={200} autoComplete={autoComplete} type={field === "phone" ? "tel" : "text"} value={address[field]}
               onChange={(e) => setAddress({ ...address, [field]: e.target.value })}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
